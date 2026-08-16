@@ -1,0 +1,44 @@
+---
+description: Multica 仓库地图、包边界与状态硬规则。权威细节见根目录 CLAUDE.md。
+alwaysApply: true
+---
+
+# Multica 架构
+
+AI-native 任务工作区：人与 agent 共用看板；agent 在本机 daemon runtime 上执行。
+
+权威工程规则：`CLAUDE.md` / `AGENTS.md`。  
+本工作区代码地图：`docs/tech-spec/platform-001-repository-architecture.md` + `docs/reference/platform-001-code-index.md`。  
+领域术语：`docs/CONTEXT.md`。命名与中文文案：`apps/docs/.../developers/conventions.mdx`。
+
+## 布局
+
+| 路径 | 职责 |
+|---|---|
+| `server/` | Go API（Chi）、sqlc、WS、daemon 协议、CLI |
+| `packages/core/` | API client、React Query、Zustand、realtime |
+| `packages/ui/` | 原子组件 + tokens，无业务 |
+| `packages/views/` | Web/Desktop 共用业务页 |
+| `apps/web/` | Next.js 薄路由 + `platform/` |
+| `apps/desktop/` | Electron；Tab + WindowOverlay；可内置 daemon |
+| `apps/mobile/` | 独立栈；只复用 core 的 type / 纯函数 |
+
+依赖：`views → core + ui`；core 与 ui 互不依赖。
+
+## 硬边界
+
+- `core`：无 `react-dom` / `localStorage` / `process.env` / UI 库
+- `ui`：无 `@multica/core`
+- `views`：无 `next/*` / `react-router-dom` / stores；路由用 `NavigationAdapter` / `<AppLink>`
+- 共享逻辑出现在 web+desktop → 抽到 packages，禁止双份实现
+
+## 状态
+
+- **React Query** = 服务端数据（issues、agents、inbox…）；key 含 `wsId`
+- **Zustand**（仅 `packages/core/`）= 视图状态（筛选、草稿、modal、tab）
+- WS 只 patch/invalidate Query；禁止把服务端 payload 镜像进 Zustand
+- 乐观更新仅用于可预测的同屏 patch；导航/删除必须等服务器
+
+## 主链路（定位代码时）
+
+Assign agent（非 backlog）→ `TaskService.Enqueue*` → daemon claim → `pkg/agent` CLI → `complete/fail` → WS → UI。

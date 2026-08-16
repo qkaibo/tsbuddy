@@ -1,0 +1,37 @@
+---
+description: Web/Desktop 共享前端边界——core / views / ui、Query、导航、API 解析
+globs: packages/core/**,packages/views/**,packages/ui/**,apps/web/**,apps/desktop/**
+alwaysApply: false
+---
+
+# 前端包约定
+
+## 放哪里
+
+| 改动 | 位置 |
+|---|---|
+| API / Query / Zustand / WS | `packages/core/<domain>/` |
+| 业务页面/表单 | `packages/views/<domain>/` |
+| 原子组件 | `packages/ui/`（`pnpm ui:add`） |
+| Next / Electron / router | 仅 app 的 `platform/` |
+
+Web/Desktop page 文件应薄包装 views；不要在 app 里写业务逻辑。
+
+## 数据与缓存
+
+- 新接口：`api/client.ts` + zod schema + `parseWithFallback`（禁止 `as T`）
+- Query：`*Keys` / `queries.ts` / `mutations.ts`；workspace key 含 `wsId`
+- WS 处理集中在 `realtime/use-realtime-sync.ts` 与域内 `ws-updaters.ts`
+- Chat 发送用 pending-message 模式，不是静默乐观
+
+## UI
+
+- 语义 token（`bg-background`、`text-muted-foreground`）；字号用 `--text-*` 角色名，不用 Tailwind 默认 `text-sm` 阶
+- 选中态在 hover 下仍可辨（权重/字色或 `data-active:hover:`）
+- Desktop 全窗非 dashboard 视图首子节点挂 `<DragStrip />`；顶 48px 交互区 `no-drag`
+
+## Desktop 特例
+
+- 预 workspace 一流 → `WindowOverlay`，不要加进 `routes.tsx`
+- 跨 workspace 导航走 adapter 的 `switchWorkspace`
+- 离开 workspace 显式 `setCurrentWorkspace(null, null)`

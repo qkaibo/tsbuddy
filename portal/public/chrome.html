@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal · Chrome</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+    }
+    .chrome-only {
+      height: 36px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .chrome-only .topbar {
+      height: 36px;
+      min-height: 36px;
+    }
+  </style>
+</head>
+<body class="is-desktop">
+  <header class="topbar chrome-only">
+    <span class="brand">Portal<span class="brand-dot">·</span>统一入口</span>
+    <nav id="desktop-menu" class="titlebar-menu" aria-label="窗口">
+      <button type="button" data-desktop-nav="portal" class="is-active">Portal</button>
+      <button type="button" data-desktop-nav="multica">Multica</button>
+      <button type="button" data-desktop-nav="bspbuddy">BspBuddy</button>
+    </nav>
+    <span class="spacer"></span>
+    <span class="badge">Desktop</span>
+    <span id="mode-badge" class="badge">…</span>
+  </header>
+  <script>
+    (async () => {
+      try {
+        const h = await fetch('/api/health').then((r) => r.json());
+        const b = document.getElementById('mode-badge');
+        if (b) b.textContent = '飞书·' + (h.feishuMode === 'prod' ? 'prod' : 'dev');
+      } catch {
+        /* ignore */
+      }
+    })();
+  </script>
+  <script src="/desktop-chrome.js"></script>
+</body>
+</html>

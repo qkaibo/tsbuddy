@@ -1,0 +1,29 @@
+---
+description: Git 分支与 Conventional Commits（Multica）。写 commit / 开 PR 时使用。
+alwaysApply: false
+---
+
+# Git 约定
+
+## Commit
+
+`feat(scope)` / `fix(scope)` / `refactor(scope)` / `docs` / `test(scope)` / `chore(scope)`。
+
+- 一句说清 **why**，不是文件清单
+- scope 例：`issues`、`agents`、`daemon`、`chat`、`web`、`desktop`
+- 仅在用户明确要求时 commit；不改 git config；不用 `--no-verify`
+
+```
+# ✅
+feat(agents): enqueue tasks only when issue leaves backlog
+fix(realtime): avoid mirroring server payloads into zustand
+
+# ❌
+update code
+fix: bug
+```
+
+## 分支 / PR
+
+- 从当前主干拉出；PR 单域聚焦
+- 发布 CLI：在 `main` 打 `v0.x.x` 走 `release.yml`（默认 bump patch）

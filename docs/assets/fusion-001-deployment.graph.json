@@ -1,0 +1,52 @@
+{
+  "direction": "TB",
+  "nodes": [
+    { "id": "pm", "label": "项目管理者 PM", "width": 130, "height": 56, "group": "actors", "groupLabel": "使用者", "style": "ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" },
+    { "id": "dev", "label": "研发 RD", "width": 130, "height": 56, "group": "actors", "style": "ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" },
+
+    { "id": "portal", "label": "Portal 桌面\n飞书登录 · 多实例", "width": 200, "height": 70, "group": "clients", "groupLabel": "客户端 · 多实例", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;arcSize=8;" },
+    { "id": "ide", "label": "前端 IDE\n研发工作台 · 多实例", "width": 200, "height": 70, "group": "clients", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;arcSize=8;" },
+    { "id": "daemon", "label": "本地 daemon\nruntime 执行", "width": 170, "height": 60, "group": "clients", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;arcSize=8;" },
+
+    { "id": "bff", "label": "Portal BFF\n飞书 OAuth · 静默换票", "width": 180, "height": 70, "group": "server", "groupLabel": "服务端 · 单实例", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;arcSize=8;" },
+    { "id": "multica", "label": "Multica 后端\nGo API + WS · ×1", "width": 180, "height": 80, "group": "server", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontStyle=1;arcSize=8;" },
+    { "id": "expert", "label": "专家系统 · BspBuddy\nA2A · 订阅 · ×1", "width": 200, "height": 80, "group": "server", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1;arcSize=8;" },
+
+    { "id": "multica-db", "label": "Multica DB\nPostgreSQL", "width": 150, "height": 70, "group": "data", "groupLabel": "服务端数据", "style": "shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=1;boundedLbl=1;" },
+    { "id": "mq", "label": "任务队列\nagent_task_queue", "width": 160, "height": 70, "group": "data", "style": "shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=1;boundedLbl=1;" },
+    { "id": "expert-db", "label": "治理 / 订阅 DB", "width": 150, "height": 70, "group": "data", "style": "shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=1;boundedLbl=1;" },
+
+    { "id": "cocoA", "label": "cocoindex\n增量索引", "width": 130, "height": 60, "group": "kb/A", "groupLabel": "知识库 A · 大型 Codebase（GPU + Qdrant）", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;fontStyle=1;arcSize=10;" },
+    { "id": "bgeA", "label": "BGE-M3\nGPU 推理", "width": 130, "height": 60, "group": "kb/A", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;fontStyle=1;arcSize=10;" },
+    { "id": "qdrant", "label": "Qdrant\n海量 chunk", "width": 130, "height": 60, "group": "kb/A", "style": "shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;boundedLbl=1;" },
+
+    { "id": "cocoB", "label": "cocoindex\n增量索引", "width": 130, "height": 60, "group": "kb/B", "groupLabel": "知识库 B · 模块代码（CPU + LanceDB）", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;fontStyle=1;arcSize=10;" },
+    { "id": "bgeB", "label": "BGE-M3\nCPU 推理", "width": 130, "height": 60, "group": "kb/B", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;fontStyle=1;arcSize=10;" },
+    { "id": "lancedb", "label": "LanceDB\n轻量", "width": 130, "height": 60, "group": "kb/B", "style": "shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;boundedLbl=1;" },
+
+    { "id": "base", "label": "统一技术底座 · cocoindex + BGE-M3（多语言 Embedding）", "width": 320, "height": 50, "group": "kb", "groupLabel": "知识库 · N 个实例", "style": "rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;fontStyle=1;arcSize=8;dashed=1;" }
+  ],
+  "edges": [
+    { "source": "pm", "target": "portal", "label": "使用", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "dev", "target": "ide", "label": "使用", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "portal", "target": "bff", "label": "飞书 OAuth 登录", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "bff", "target": "multica", "label": "portal_code 换票", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "ide", "target": "multica", "label": "任务列表 · WS 实时", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;dashed=1;strokeColor=#d79b00;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "ide", "target": "expert", "label": "订阅专家", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#9673a6;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "daemon", "target": "multica", "label": "入队执行 · 结果回流", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;dashed=1;strokeColor=#d79b00;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "multica", "target": "expert", "label": "项目信息同步", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#d79b00;strokeWidth=2;fontSize=10;fontStyle=1;labelBackgroundColor=#ffffff;" },
+    { "source": "multica", "target": "multica-db", "label": "SQL", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "multica", "target": "mq", "label": "Enqueue", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "expert", "target": "expert-db", "label": "治理数据", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "expert", "target": "cocoA", "label": "推送 git / 项目信息", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#82b366;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "expert", "target": "cocoB", "label": "推送 git / 项目信息", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#82b366;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "cocoA", "target": "bgeA", "label": "向量化", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#82b366;strokeWidth=1.5;fontSize=9;labelBackgroundColor=#ffffff;" },
+    { "source": "bgeA", "target": "qdrant", "label": "写入", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#82b366;strokeWidth=1.5;fontSize=9;labelBackgroundColor=#ffffff;" },
+    { "source": "cocoB", "target": "bgeB", "label": "向量化", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#82b366;strokeWidth=1.5;fontSize=9;labelBackgroundColor=#ffffff;" },
+    { "source": "bgeB", "target": "lancedb", "label": "写入", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#82b366;strokeWidth=1.5;fontSize=9;labelBackgroundColor=#ffffff;" },
+    { "source": "qdrant", "target": "expert", "label": "RAG 回流", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;dashed=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "lancedb", "target": "expert", "label": "RAG 回流", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;dashed=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;" },
+    { "source": "base", "target": "cocoA", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;dashed=1;strokeColor=#9673a6;strokeWidth=1;" },
+    { "source": "base", "target": "cocoB", "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;dashed=1;strokeColor=#9673a6;strokeWidth=1;" }
+  ]
+}

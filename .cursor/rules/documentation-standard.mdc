@@ -1,0 +1,43 @@
+---
+description: docs/ 目录规范——STANDARD/WORKFLOW、front matter、先文档后大改。编辑 docs/** 时使用。
+globs: docs/**
+alwaysApply: false
+---
+
+# 文档规范
+
+真相源：`docs/STANDARD.md`、`docs/WORKFLOW.md`、`docs/README.md`。
+
+## 目录
+
+```
+docs/
+  README.md / CONTEXT.md / STANDARD.md / WORKFLOW.md
+  prd/  tech-spec/  plans/  reference/
+```
+
+## 命名
+
+`{domain}-{NNN}-{slug}.md`（Plan 用两位 `{domain}-{NN}`）。域内不跳号。
+
+## Front matter（每个文件必须）
+
+```yaml
+---
+id: platform-001-repository-architecture
+title: 中文标题
+type: prd   # prd | tech-spec | plan | reference
+related: []
+---
+```
+
+## 改代码前
+
+行为/API/模型/主交互变更：先读或补 `docs/` 对应 PRD/Tech Spec，再改代码。  
+crash/lint、纯样式微调、无行为重构：可直接改。
+
+Multica 仓库级地图已落在：
+
+- `docs/tech-spec/platform-001-repository-architecture.md`
+- `docs/reference/platform-001-code-index.md`
+- `docs/CONTEXT.md`

@@ -1,0 +1,21 @@
+---
+description: 验证分层——声称通过前必须实际跑检查；禁止用纯审查代替运行。
+alwaysApply: false
+---
+
+# 验证
+
+禁止用「看过代码」代替跑检查。未跑过的验证不要声称通过。
+
+| 层 | 命令 / 做法 |
+|---|---|
+| 窄 | 相关包 `pnpm exec vitest run <file>`；Go `go test ./path/...` |
+| 常 | `pnpm typecheck`、`pnpm test`、`make test` |
+| 宽 | `make check`；相关 `pnpm exec playwright test` |
+| UI | 真机/浏览器走通主路径；console 红错 = 失败 |
+
+## 注意
+
+- 共享行为测在 `packages/core` / `packages/views`，不在 app 测 views
+- E2E 用 `TestApiClient` 建数；不自动起服时先确认环境
+- docs-only 或用户要求跳过时，说清楚跳过了什么

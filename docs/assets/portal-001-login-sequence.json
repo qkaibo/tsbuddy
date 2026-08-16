@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Portal 飞书登录与静默换票",
+    "subtitle": "一次飞书登录 · 各产品用一次性 code 换自己的 JWT — portal-001",
+    "output": "portal-001-login-sequence.html",
+    "quality_profile": "showcase",
+    "animation": "trace",
+    "viewBox": [900, 860],
+    "views": [
+      {
+        "id": "first-login",
+        "label": "首次登录",
+        "focus": ["user", "portal", "idp"],
+        "note": "用户只在 Portal 用飞书登录一次；拿到 union_id。"
+      },
+      {
+        "id": "enter-multica",
+        "label": "进入 Multica",
+        "focus": ["user", "portal", "multica"],
+        "note": "Portal 发一次性 code；Multica 后端换 multica_auth JWT。"
+      },
+      {
+        "id": "silent-switch",
+        "label": "静默切到 BspBuddy",
+        "focus": ["user", "portal", "idp", "bspbuddy"],
+        "note": "飞书会话仍有效时，互跳无感；Buddy 换自己的 JWT。"
+      }
+    ]
+  },
+  "participants": [
+    { "id": "user", "type": "external", "label": "用户", "sublabel": "桌面 / 浏览器" },
+    { "id": "portal", "type": "frontend", "label": "Portal", "sublabel": "壳 · 入口" },
+    { "id": "idp", "type": "security", "label": "飞书", "sublabel": "唯一登录" },
+    { "id": "multica", "type": "backend", "label": "Multica", "sublabel": "SSO + JWT" },
+    { "id": "bspbuddy", "type": "backend", "label": "BspBuddy", "sublabel": "SSO + JWT" }
+  ],
+  "segments": [
+    { "from": 150, "to": 300, "label": "飞书登录" },
+    { "from": 320, "to": 470, "label": "进入 Multica" },
+    { "from": 490, "to": 700, "label": "静默切到 BspBuddy" }
+  ],
+  "messages": [
+    { "id": "open-portal", "from": "user", "to": "portal", "y": 170, "label": "打开 Portal", "variant": "emphasis" },
+    { "id": "redirect-idp", "from": "portal", "to": "idp", "y": 208, "label": "飞书 OAuth", "variant": "security" },
+    { "id": "user-login", "from": "user", "to": "idp", "y": 246, "label": "授权登录", "variant": "default" },
+    { "id": "idp-identity", "from": "idp", "to": "portal", "y": 284, "label": "union_id", "variant": "return" },
+
+    { "id": "show-cards", "from": "portal", "to": "user", "y": 340, "label": "两个入口卡片", "variant": "return" },
+    { "id": "click-multica", "from": "user", "to": "portal", "y": 378, "label": "进入 Multica", "variant": "emphasis" },
+    { "id": "code-to-multica", "from": "portal", "to": "multica", "y": 416, "label": "一次性 code", "variant": "security" },
+    { "id": "multica-jwt", "from": "multica", "to": "portal", "y": 454, "label": "multica_auth JWT", "variant": "return" },
+    { "id": "multica-ready", "from": "portal", "to": "user", "y": 492, "label": "打开 Multica · workspace", "variant": "return" },
+
+    { "id": "click-buddy", "from": "user", "to": "portal", "y": 540, "label": "进入 BspBuddy", "variant": "emphasis" },
+    { "id": "silent-check", "from": "portal", "to": "idp", "y": 578, "label": "飞书会话有效？", "variant": "security" },
+    { "id": "silent-ok", "from": "idp", "to": "portal", "y": 616, "label": "有效 · 静默", "variant": "return" },
+    { "id": "code-to-buddy", "from": "portal", "to": "bspbuddy", "y": 654, "label": "一次性 code", "variant": "security" },
+    { "id": "buddy-jwt", "from": "bspbuddy", "to": "portal", "y": 692, "label": "Buddy JWT", "variant": "return" },
+    { "id": "buddy-ready", "from": "portal", "to": "user", "y": 730, "label": "打开 BspBuddy · tenant", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "portal", "from": 165, "to": 735, "type": "frontend" },
+    { "participant": "idp", "from": 203, "to": 290, "type": "security" },
+    { "participant": "idp", "from": 573, "to": 622, "type": "security" },
+    { "participant": "multica", "from": 411, "to": 460, "type": "backend" },
+    { "participant": "bspbuddy", "from": 649, "to": 698, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "只登飞书一次",
+      "items": [
+        "登录发生在 Portal ↔ 飞书",
+        "产品侧只收一次性 code",
+        "飞书过期后统一回 Portal"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "各自发行 JWT",
+      "items": [
+        "关联键：union_id（优先）",
+        "Multica：multica_auth + workspace",
+        "BspBuddy：Buddy JWT + tenant"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "注意",
+      "items": [
+        "Portal 无非飞书登录入口",
+        "登录 SSO ≠ 飞书渠道 Bot",
+        "换票走 BFF，不靠 iframe"
+      ]
+    }
+  ]
+}

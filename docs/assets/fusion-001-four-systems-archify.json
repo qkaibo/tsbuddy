@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "四系统融合框架",
+    "subtitle": "Portal 统一入口 · Multica · BspBuddy（专家 · 知识库 · SkillHub · 规则）· 前端 IDE — rendered by Archify",
+    "output": "fusion-001-four-systems-archify.html",
+    "quality_profile": "standard",
+    "views": [
+      { "id": "portal", "label": "统一入口", "focus": ["portal", "multica", "expert"], "note": "Portal：飞书登录一次，分别进入 Multica / BspBuddy；不合并两套业务。" },
+      { "id": "execution", "label": "任务执行链", "focus": ["multica", "tasklist", "daemon", "ide"], "note": "Multica 下发任务到 IDE 任务列表；指派 → daemon 本地执行 → 编辑器执行 → 结果回流。" },
+      { "id": "subscription", "label": "订阅与知识回流", "focus": ["ide", "expert", "kb"], "note": "研发在 IDE 订阅 BspBuddy 专家系统；知识库供给领域知识。" },
+      { "id": "event-drive", "label": "项目信息同步", "focus": ["multica", "expert", "kb"], "note": "Multica → 专家系统同步项目信息 / git；专家系统再推送给知识库，由知识库自行拉代码学习。" },
+      { "id": "policy", "label": "Skill 与规则", "focus": ["skillhub", "rulepack", "ide"], "note": "SkillHub=可逛可选；规则策略包=项目/组织规则下发，IDE 自动同步（禁止做成 RulesHub 自选商店）。" }
+    ]
+  },
+  "components": [
+    { "id": "portal", "type": "frontend", "label": "Portal 统一入口", "sublabel": "飞书登录 · 一次登录两个入口", "pos": [310, 20], "size": [200, 56] },
+    { "id": "multica", "type": "backend", "label": "Multica 项目管理中枢", "sublabel": "项目 · 需求 · 里程碑 · 验收", "pos": [60, 140], "size": [170, 64] },
+    { "id": "expert", "type": "backend", "label": "专家系统", "sublabel": "订阅 · A2A · 治理", "pos": [650, 140], "size": [170, 64] },
+    { "id": "daemon", "type": "backend", "label": "Daemon", "sublabel": "Runtime · agent CLI", "pos": [70, 490], "size": [150, 64] },
+    { "id": "kb", "type": "database", "label": "知识库", "sublabel": "拉代码 · 学习 · RAG", "pos": [660, 490], "size": [150, 64] },
+    { "id": "tasklist", "type": "frontend", "label": "任务列表", "sublabel": "领取 · 同步 Multica", "pos": [325, 250], "size": [150, 48] },
+    { "id": "ide", "type": "frontend", "label": "编辑器 / Agent", "sublabel": "写码 · 执行 · 订阅专家", "pos": [310, 330], "size": [170, 64] },
+    { "id": "rulepack", "type": "backend", "label": "规则策略包", "sublabel": "项目规则 · 绑定下发", "pos": [560, 300], "size": [150, 48] },
+    { "id": "skillhub", "type": "backend", "label": "SkillHub", "sublabel": "技能商店 · 发布 / 授权", "pos": [560, 400], "size": [150, 56] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "协作执行", "wraps": ["multica", "daemon"] },
+    { "kind": "region", "label": "BspBuddy（专家 · 知识库 · SkillHub · 规则）", "wraps": ["expert", "kb", "skillhub", "rulepack"] },
+    { "kind": "region", "label": "前端 IDE（研发）", "wraps": ["tasklist", "ide"] }
+  ],
+  "connections": [
+    { "id": "enter-multica", "from": "portal", "to": "multica", "label": "进入 Multica", "variant": "emphasis", "fromSide": "left", "toSide": "top", "via": [[145, 48], [145, 120]], "labelAt": [175, 100] },
+    { "id": "enter-bspbuddy", "from": "portal", "to": "expert", "label": "进入 BspBuddy", "variant": "emphasis", "fromSide": "right", "toSide": "top", "via": [[735, 48], [735, 120]], "labelAt": [640, 100] },
+    { "id": "enqueue", "from": "multica", "to": "daemon", "label": "入队执行", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "orthogonal-v", "labelAt": [160, 350] },
+    { "id": "result-back", "from": "daemon", "to": "multica", "label": "结果回流", "variant": "dashed", "fromSide": "left", "toSide": "left", "via": [[12, 522], [12, 172]], "labelAt": [24, 350] },
+    { "id": "task-sync", "from": "multica", "to": "tasklist", "label": "任务列表", "variant": "emphasis", "fromSide": "right", "toSide": "left", "via": [[250, 172], [250, 274], [310, 274]], "labelAt": [268, 260] },
+    { "id": "push-to-kb", "from": "expert", "to": "kb", "label": "推送 git · 项目信息", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "route": "orthogonal-v", "via": [[735, 250]], "labelAt": [752, 238] },
+    { "id": "kb-knowledge", "from": "kb", "to": "expert", "label": "领域知识", "fromSide": "right", "toSide": "right", "via": [[860, 522], [860, 172]], "labelAt": [874, 350] },
+    { "id": "project-sync", "from": "multica", "to": "expert", "label": "项目信息 · git 地址", "variant": "dashed", "fromSide": "right", "toSide": "left", "via": [[250, 172], [620, 172]], "labelAt": [435, 158] },
+    { "id": "subscribe", "from": "ide", "to": "expert", "label": "订阅专家", "variant": "emphasis", "fromSide": "right", "toSide": "bottom", "via": [[520, 362], [520, 220], [735, 220]], "labelAt": [565, 206] },
+    { "id": "knowledge-back", "from": "expert", "to": "ide", "label": "知识回流", "variant": "emphasis", "fromSide": "left", "toSide": "right", "via": [[540, 172], [540, 270], [500, 270], [500, 362]], "labelAt": [520, 256] },
+    { "id": "local-exec", "from": "daemon", "to": "ide", "label": "本地执行", "fromSide": "right", "toSide": "bottom", "via": [[220, 522], [395, 522]], "labelAt": [307, 508] },
+    { "id": "rule-sync", "from": "rulepack", "to": "ide", "label": "规则同步", "variant": "dashed", "fromSide": "left", "toSide": "right", "via": [[520, 324], [500, 324], [500, 362]], "labelAt": [470, 310] },
+    { "id": "skill-install", "from": "skillhub", "to": "ide", "label": "技能包 · 安装", "variant": "emphasis", "fromSide": "left", "toSide": "right", "via": [[520, 428], [500, 428], [500, 362]], "labelAt": [510, 414] }
+  ],
+  "cards": [
+    { "dot": "rose", "title": "Portal 统一入口", "items": ["飞书登录一次，两个入口卡片", "分别进入 Multica / BspBuddy", "不合并两套业务与会话"] },
+    { "dot": "cyan", "title": "BspBuddy 系统", "items": ["专家 · 知识库 · SkillHub · 规则策略包", "项目规则挂 BspBuddy，按项目绑定后下发", "Skill=可逛可选；规则=策略同步，非自选商店"] },
+    { "dot": "amber", "title": "研发工作面", "items": ["IDE 内含任务列表（来自 Multica）", "自动同步规则 · 安装 Skill · 订阅专家", "成果挂回 Multica"] }
+  ]
+}

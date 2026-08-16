@@ -1,0 +1,21 @@
+---
+description: 本工作区协作时只做 BspBuddy / Portal 壳；禁止改 Multica。
+alwaysApply: true
+---
+
+# 范围：别碰 Multica
+
+本对话默认 **BspBuddy + Portal（tsbuddy/portal）**。
+
+## 禁止
+
+- **不要**编辑 `D:\work\multica-main`（及任何 Multica 源码树）
+- **不要**为 Multica 写 handler / migration / 路由 / env
+- Portal 的 `MULTICA_MODE` / mock Multica 可保留现状，但**不要主动扩展 Multica 真仓对接代码**（除非用户明确只要改 Portal 配置文案）
+
+## 允许
+
+- `D:\work\BspBuddy/**`
+- `D:\work\tsbuddy/docs/**`、`D:\work\tsbuddy/portal/**`（Portal 壳与文档；Buddy 对接）
+
+用户点名改 Multica 时：拒绝，并请其切到 Multica 工作区 / 另一角色。

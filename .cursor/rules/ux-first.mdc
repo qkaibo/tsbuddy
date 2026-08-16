@@ -1,0 +1,23 @@
+---
+description: UX 可用性——禁止假交互、空数据假 UI、用 raw ID 当主交互
+alwaysApply: true
+---
+
+# UX 优先
+
+**能看到 ≠ 能用。**
+
+## 禁止
+
+- 空数组硬编码当「完成」的列表/选择器
+- 要求用户粘贴 UUID 作为主路径绑定
+- 按钮/菜单无真实 mutation 或导航
+- 无加载态 / 无错误态 / 无空态指引
+
+## 必须
+
+- 选择器展示名称（人/agent），不是裸 ID；支持选中与清除
+- 空状态给下一步（创建、分配、连接 runtime）
+- Assignee / runtime / skill 等选项来自真实 Query，开发 mock 也要多状态
+
+布局与 token 跟 `packages/ui/styles/tokens.css` 与现有 views 模式，不要另起设计系统。

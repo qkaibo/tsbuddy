@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal · 统一入口</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Portal<span class="brand-dot">·</span>统一入口</span>
+    <nav id="desktop-menu" class="titlebar-menu" hidden aria-label="窗口">
+      <button type="button" data-desktop-nav="portal" class="is-active">Portal</button>
+      <button type="button" data-desktop-nav="multica">Multica</button>
+      <button type="button" data-desktop-nav="bspbuddy">BspBuddy</button>
+    </nav>
+    <span class="spacer"></span>
+    <span id="desktop-badge" class="badge" hidden>Desktop</span>
+    <span id="mode-badge" class="badge">…</span>
+    <button id="logout-btn" class="btn btn-sm" hidden>退出登录</button>
+  </header>
+
+  <main class="wrap">
+    <p class="eyebrow">Portal · Unified Entry</p>
+    <h1>一个入口，一次登录</h1>
+    <p class="hero-sub">
+      用飞书登录一次，即可无缝进入 Multica 与 BspBuddy。产品各自持有自己的会话，
+      靠一次性 portal_code 静默换票，不合并任何业务数据。
+    </p>
+
+    <!-- 未登录 -->
+    <section id="login-area" class="card login-card" hidden>
+      <p class="lead">登录后即可选择要进入的工作台。登录仅支持飞书。</p>
+      <a id="feishu-login-btn" class="btn btn-accent" href="/auth/feishu">使用飞书登录</a>
+      <p id="login-error" class="card-status error" hidden></p>
+      <p id="login-note" class="login-note"></p>
+    </section>
+
+    <!-- 已登录 -->
+    <section id="authed-area" hidden>
+      <div class="user-chip">
+        <div id="user-avatar" class="user-avatar">?</div>
+        <div class="user-meta">
+          <div id="user-name" class="name">—</div>
+          <div id="user-sub" class="sub">—</div>
+        </div>
+      </div>
+
+      <p class="entries-label">选择要进入的工作台</p>
+      <div id="entry-grid" class="entry-grid"><!-- 由 JS 渲染两张入口卡片 --></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>portal-001 · 本地自包含实现（P1）</span>
+    <a href="/mock/multica/auth/sso" target="_blank" rel="noreferrer">Multica 落地页</a>
+    <a href="/mock/bspbuddy/auth/sso" target="_blank" rel="noreferrer">BspBuddy 落地页</a>
+    <a href="/mock/feishu/authorize" target="_blank" rel="noreferrer">本地飞书模拟授权</a>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function renderCard(p) {
+      return `
+        <article class="card entry-card" data-product="${p.id}">
+          <span class="endpoint">${p.id === 'multica' ? '兑换：POST /auth/portal' : '兑换：POST /api/auth/portal'}</span>
+          <div class="tagline">${p.name}</div>
+          <p class="desc">${p.tagline}。从 Portal 进入时，用一次性 code 在本地 mock 端兑换独立的会话。</p>
+          <button class="btn btn-primary enter-btn">进入 ${p.name}</button>
+          <p class="card-status"></p>
+        </article>`;
+    }
+
+    async function boot() {
+      try {
+        const res = await fetch('/api/me');
+        const me = await res.json();
+
+        const badge = $('mode-badge');
+        badge.textContent = me.feishuMode === 'prod' ? '飞书 OAuth' : '本地模拟飞书';
+        if (me.feishuMode !== 'prod') badge.classList.add('badge-warn');
+        $('login-note').textContent =
+          me.feishuMode === 'prod'
+            ? '使用真实飞书账号登录。请确认飞书应用已发布，且使用应用所属企业成员账号。'
+            : 'FEISHU_MODE=dev：点上面的按钮会进入本地模拟的飞书授权界面。';
+
+        if (me.loggedIn) {
+          $('login-area').hidden = true;
+          $('logout-btn').hidden = false;
+          const id = me.identity;
+          $('user-avatar').textContent = (id.name || '?').slice(0, 1);
+          $('user-name').textContent = id.name || '未命名用户';
+          $('user-sub').textContent = `union_id ${id.union_id} · ${id.email || '无邮箱'} · ${id.source}`;
+          $('entry-grid').innerHTML = me.products.map(renderCard).join('');
+          document.querySelectorAll('.enter-btn').forEach((btn) =>
+            btn.addEventListener('click', () => enter(btn.closest('.entry-card').dataset.product, btn)),
+          );
+          $('authed-area').hidden = false;
+        } else {
+          $('authed-area').hidden = true;
+          $('login-area').hidden = false;
+        }
+      } catch (e) {
+        $('login-error').hidden = false;
+        $('login-error').textContent = '无法连接 Portal 服务：' + e.message;
+        $('login-area').hidden = false;
+      }
+    }
+
+    async function enter(product, btn) {
+      const card = btn.closest('.entry-card');
+      const status = card.querySelector('.card-status');
+      btn.disabled = true;
+      btn.textContent = '签发中…';
+      status.className = 'card-status loading';
+      status.textContent = '正在签发一次性 portal_code…';
+      try {
+        const res = await fetch('/api/portal/codes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target: product, return_url: '/' }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'HTTP ' + res.status);
+
+        // Desktop 单窗：同窗切换表面；Web：跳转 redirect
+        if (window.portalDesktop?.openProduct) {
+          status.textContent = '已签发，正在当前窗口切换…';
+          const r = await window.portalDesktop.openProduct(product, data.redirect_url || data.code);
+          if (!r?.ok) throw new Error(r?.error || '切换表面失败');
+          status.className = 'card-status';
+          status.textContent = '已在当前窗口打开（可用顶栏 Portal / Multica / BspBuddy 切换）';
+          btn.disabled = false;
+          btn.textContent = '再次进入 ' + (product === 'multica' ? 'Multica' : 'BspBuddy');
+          return;
+        }
+
+        if (data.launch === 'embed') {
+          status.className = 'card-status';
+          status.innerHTML =
+            product === 'bspbuddy'
+              ? '完整 BspBuddy UI 请使用 <strong>Portal Desktop</strong>（npm run desktop）。' +
+                (data.redirect_url ? ' 或 <a href="' + data.redirect_url + '">网页换票页</a>。' : '')
+              : '完整 Multica UI 请使用 <strong>Portal Desktop</strong>（需 Multica Web 已启动）。' +
+                (data.web_url ? ' Web：' + data.web_url : '') +
+                (data.redirect_url ? ' · <a href="' + data.redirect_url + '">网页换票</a>' : '');
+          btn.disabled = false;
+          btn.textContent = '再次进入 ' + (product === 'multica' ? 'Multica' : 'BspBuddy');
+          return;
+        }
+
+        status.textContent = data.launch === 'protocol'
+          ? '已签发，正在打开 BspBuddy 桌面端…'
+          : '已签发，正在跳转…';
+        window.location.href = data.redirect_url;
+        if (data.fallback_url && data.launch === 'protocol') {
+          setTimeout(() => {
+            status.className = 'card-status';
+            status.innerHTML = '若桌面端未打开，可 <a href="' + data.fallback_url + '">用网页换票后再打开应用</a>';
+            btn.disabled = false;
+            btn.textContent = '再次进入 ' + (product === 'multica' ? 'Multica' : 'BspBuddy');
+          }, 1600);
+          return;
+        }
+      } catch (e) {
+        status.className = 'card-status error';
+        status.textContent = '失败：' + e.message;
+        btn.disabled = false;
+        btn.textContent = '重试';
+      }
+    }
+
+    $('logout-btn').addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      location.href = '/';
+    });
+
+    boot();
+  </script>
+  <script src="/desktop-chrome.js"></script>
+</body>
+</html>

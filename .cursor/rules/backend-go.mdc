@@ -1,0 +1,42 @@
+---
+description: Go 后端硬规则——路由、UUID、无 FK、CONCURRENTLY 索引、事件总线
+globs: server/**/*.go,server/migrations/**,server/pkg/db/queries/**
+alwaysApply: false
+---
+
+# 后端约定
+
+权威细节：`CLAUDE.md`（Database / UUID / API）。
+
+## 入口
+
+- HTTP 路由：`server/cmd/server/router.go`
+- Handler：`server/internal/handler/<domain>.go`
+- 领域服务：`server/internal/service/`
+- SQL：`pkg/db/queries/*.sql` → `make sqlc`
+- 迁移：`server/migrations/NNN_name.{up,down}.sql`
+
+## UUID（handler 必查）
+
+| 来源 | 用法 |
+|---|---|
+| 路径可能是 UUID 或可读 ID | loader（如 `loadIssueForUser`）→ 用解析后的 `entity.ID` 写入 |
+| 边界纯 UUID 字符串 | `parseUUIDOrBadRequest`；失败立即 return |
+| sqlc/测试可信值 | `parseUUID`（非法则 panic） |
+| handler 外 | `util.ParseUUID`，必须查 error |
+
+## 数据库
+
+- **禁止**新加 `FOREIGN KEY` / `REFERENCES` / cascade；关系与清理在应用层（需原子则用事务）
+- 每个索引必须 `CREATE [UNIQUE] INDEX CONCURRENTLY`，且单独成单语句 migration 文件
+- 查询始终按 `workspace_id`（及成员权限）过滤
+
+## 事件与实时
+
+- 写侧 `events.Bus.Publish` → listeners（subscriber → activity → inbox → WS fanout）
+- 事件名：`pkg/protocol/events.go`
+- Daemon 控制面：`/api/daemon/*` + `internal/daemonws/`
+
+## 鉴权演员
+
+JWT / PAT / 任务 token（`mat_`）。任务 token 会绑定 workspace/agent/task；敏感路由用 `RequireHumanActor`。

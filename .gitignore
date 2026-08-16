@@ -1,0 +1,28 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# 环境变量（含密钥）
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# 运行时日志
+*.log
+portal/.portal-*.log
+portal/.bspbuddy-*.log
+portal/.multica-web*.log
+portal/.last-*.url
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

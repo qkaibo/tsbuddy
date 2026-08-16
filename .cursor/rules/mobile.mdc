@@ -1,0 +1,21 @@
+---
+description: Mobile 独立规则摘要。改 apps/mobile 前必读 apps/mobile/CLAUDE.md。
+globs: apps/mobile/**
+alwaysApply: false
+---
+
+# Mobile
+
+完整强制规则：`apps/mobile/CLAUDE.md`。
+
+## 硬限制
+
+- 可：`import type` + `@multica/core` **纯函数**
+- 不可：`@multica/views`、`@multica/ui`、core 的 hooks/stores/Query 实现
+- 自有 ApiClient、Zustand、i18n、Realtime、UI、发布节奏
+
+## 语义对齐
+
+Counts、权限、枚举/状态迁移、资源 ID 必须与 web/desktop 一致；UI/交互可按手机场景不同。
+
+列表展示前做与 web 对等的预处理（去重、排序、派生字段），不要只靠后端「碰巧一样」。

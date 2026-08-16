@@ -1,0 +1,197 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="YyEgW7DNl9D8tRDAfrdQ">
+    <mxGraphModel dx="2083" dy="1432" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pm" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" value="项目管理者 PM" vertex="1">
+          <mxGeometry height="52" width="140" x="85" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="dev" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" value="研发 RD" vertex="1">
+          <mxGeometry height="52" width="140" x="375" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="portal" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;arcSize=8;" value="Portal 桌面&#xa;飞书登录 · 多实例" vertex="1">
+          <mxGeometry height="70" width="230" x="40" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="ide" parent="1" style="swimlane;startSize=26;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;verticalAlign=top;container=1;collapsible=0;arcSize=6;" value="前端 IDE · 研发工作台 · 多实例" vertex="1">
+          <mxGeometry height="230" width="290" x="300" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="ide-tasks" parent="ide" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=10;arcSize=12;" value="任务列表 · 项目上下文" vertex="1">
+          <mxGeometry height="34" width="250" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ide-agent" parent="ide" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=10;arcSize=12;" value="Agent 面板 · 对话 / 评审 diff" vertex="1">
+          <mxGeometry height="34" width="250" x="20" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="daemon" parent="ide" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;fontStyle=1;arcSize=12;" value="本地 daemon · runtime 执行" vertex="1">
+          <mxGeometry height="40" width="250" x="20" y="128" as="geometry" />
+        </mxCell>
+        <mxCell id="ide-skill" parent="ide" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=10;arcSize=12;" value="SkillHub 技能 · 专家订阅" vertex="1">
+          <mxGeometry height="34" width="250" x="20" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="bff" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;arcSize=8;" value="Portal BFF&#xa;飞书 OAuth · 静默换票" vertex="1">
+          <mxGeometry height="80" width="200" x="55" y="525" as="geometry" />
+        </mxCell>
+        <mxCell id="multica" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontStyle=1;arcSize=8;" value="Multica 后端&#xa;Go API + WS · ×1" vertex="1">
+          <mxGeometry height="90" width="220" x="360" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="expert" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1;arcSize=8;" value="专家系统 · BspBuddy&#xa;A2A · 订阅 · ×1" vertex="1">
+          <mxGeometry height="90" width="220" x="640" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="kbms" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;fontStyle=1;arcSize=8;" value="知识库管理系统&#xa;实例管理 · 资产审核 · ×1" vertex="1">
+          <mxGeometry height="90" width="100" x="870" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="extbox" parent="1" style="shape=swimlane;startSize=24;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;verticalAlign=top;container=1;collapsible=0;dashed=1;" value="公司既有系统" vertex="1">
+          <mxGeometry height="120" width="230" x="50" y="686" as="geometry" />
+        </mxCell>
+        <mxCell id="jira" parent="extbox" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=11;fontStyle=1;arcSize=8;" value="JIRA&#xa;项目信息真源" vertex="1">
+          <mxGeometry height="60" width="200" x="15" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="multica-db" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=1;boundedLbl=1;" value="Multica DB&#xa;PostgreSQL" vertex="1">
+          <mxGeometry height="66" width="150" x="360" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="mq" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=1;boundedLbl=1;" value="任务队列&#xa;agent_task_queue" vertex="1">
+          <mxGeometry height="66" width="150" x="530" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="expert-db" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=1;boundedLbl=1;" value="治理 / 订阅 DB" vertex="1">
+          <mxGeometry height="66" width="150" x="700" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="kb" parent="1" style="swimlane;startSize=32;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#82b366;fontSize=12;fontStyle=1;verticalAlign=top;container=1;collapsible=0;" value="知识库 · N 个实例" vertex="1">
+          <mxGeometry height="746" width="580" x="1000" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="subA" parent="kb" style="swimlane;startSize=26;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;verticalAlign=top;container=1;collapsible=0;arcSize=6;" value="知识库 A · 大型 Codebase（如 Android）· GPU + Qdrant" vertex="1">
+          <mxGeometry height="210" width="530" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cocoA" parent="subA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;fontStyle=1;arcSize=10;" value="cocoindex&#xa;增量索引流水线" vertex="1">
+          <mxGeometry height="90" width="130" x="20" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bgeA" parent="subA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;fontStyle=1;arcSize=10;" value="BGE-M3 Embedding&#xa;GPU 推理" vertex="1">
+          <mxGeometry height="90" width="130" x="200" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="qdrant" parent="subA" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;boundedLbl=1;" value="Qdrant&#xa;向量库 · 海量 chunk" vertex="1">
+          <mxGeometry height="90" width="130" x="380" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ia1" edge="1" parent="subA" source="cocoA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=9;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="bgeA" value="切块 · 向量化">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ia2" edge="1" parent="subA" source="bgeA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=9;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="qdrant" value="写入">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="subB" parent="kb" style="swimlane;startSize=26;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;verticalAlign=top;container=1;collapsible=0;arcSize=6;" value="知识库 B · 模块代码 · CPU + LanceDB" vertex="1">
+          <mxGeometry height="210" width="530" x="20" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="cocoB" parent="subB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;fontStyle=1;arcSize=10;" value="cocoindex&#xa;增量索引流水线" vertex="1">
+          <mxGeometry height="90" width="130" x="20" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bgeB" parent="subB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;fontStyle=1;arcSize=10;" value="BGE-M3 Embedding&#xa;CPU 推理" vertex="1">
+          <mxGeometry height="90" width="130" x="200" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lancedb" parent="subB" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;boundedLbl=1;" value="LanceDB&#xa;向量库 · 轻量" vertex="1">
+          <mxGeometry height="90" width="130" x="380" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ib1" edge="1" parent="subB" source="cocoB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=9;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="bgeB" value="切块 · 向量化">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ib2" edge="1" parent="subB" source="bgeB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=9;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="lancedb" value="写入">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="base" parent="kb" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;fontStyle=1;arcSize=8;dashed=1;" value="统一技术底座 · cocoindex + BGE-M3（多语言 Embedding）" vertex="1">
+          <mxGeometry height="50" width="500" x="20" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="pm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="portal" value="使用">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="dev" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="ide" value="使用">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="portal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="bff" value="飞书 OAuth 登录">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="bff" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="multica" value="portal_code 换票">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="ide" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#d79b00;strokeWidth=1.5;fontSize=10;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="multica" value="任务列表 · WS 实时">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="260.06" y="315" />
+              <mxPoint x="260.06" y="470.06" />
+              <mxPoint x="415" y="470.06" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="daemon" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#d79b00;strokeWidth=1.5;fontSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.9545;entryY=0;entryDx=0;entryDy=0;" target="multica" value="入队执行 · 结果回流">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="ide" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#9673a6;strokeWidth=1.5;fontSize=10;exitX=1;exitY=1;exitDx=0;exitDy=0;entryX=0.1;entryY=0;entryDx=0;entryDy=0;" target="expert" value="订阅专家 · 知识注入">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590" y="500" />
+              <mxPoint x="590" y="660" />
+              <mxPoint x="658" y="660" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="multica" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d79b00;strokeWidth=2;fontSize=10;fontStyle=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="expert" value="项目信息同步">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="expert" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=10;exitX=0.75;exitY=0;exitDx=0;exitDy=0;" value="推送 git / 项目信息">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="805.03" y="260.03" />
+            </Array>
+            <mxPoint x="1000" y="260.03" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="kb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=10;exitX=0;exitY=0.8;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" target="expert" value="RAG 领域知识">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="650.03" />
+              <mxPoint x="805.03" y="650.03" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="multica" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;fontSize=10;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" target="multica-db" value="SQL">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="multica" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;fontSize=10;exitX=0.6;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="mq" value="Enqueue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="expert" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;fontSize=10;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" target="expert-db" value="订阅 / 治理">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="kbms" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#9673a6;strokeWidth=1.5;fontSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.677;entryDx=0;entryDy=0;" target="kb" value="管理 N 实例">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="dev" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#9673a6;strokeWidth=1.5;fontSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="expert" value="直接使用 BspBuddy&#xa;订阅专家 · 检索知识">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="86" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="jira" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d6b656;strokeWidth=2;fontSize=10;fontStyle=1;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="multica" value="只读同步 Issue / 状态">
+          <mxGeometry relative="1" x="0.0004" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="165" y="660" />
+              <mxPoint x="290" y="660" />
+              <mxPoint x="290" y="587.52" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="multica" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#d6b656;strokeWidth=1.5;fontSize=10;exitX=0.1;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="jira" value="人工回写 comment / transition">
+          <mxGeometry relative="1" x="-0.2243" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="382" y="690" />
+              <mxPoint x="320" y="690" />
+              <mxPoint x="320" y="756" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fd1TomA7EjIsXHbDwRoC-1" edge="1" parent="1" source="ide-skill" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;strokeColor=#D4E1F5;" target="expert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

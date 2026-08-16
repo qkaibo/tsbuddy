@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Portal 统一入口",
+    "subtitle": "一次飞书登录 · 两个独立产品表面 · 各自会话 JWT — portal-001",
+    "output": "portal-001-architecture.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "login-once",
+        "label": "一次登录",
+        "focus": ["user", "portal", "idp"],
+        "note": "用户只在 Portal 用飞书登录一次；身份由飞书签发。"
+      },
+      {
+        "id": "ticket-exchange",
+        "label": "静默换票",
+        "focus": ["portal", "multica-ui", "bspbuddy-ui", "multica-api", "bspbuddy-api"],
+        "note": "进入各产品时用一次性 code 换各自 JWT，不合并业务用户表。"
+      },
+      {
+        "id": "two-surfaces",
+        "label": "两个产品表面",
+        "focus": ["multica-ui", "multica-api", "multica-db", "bspbuddy-ui", "bspbuddy-api", "bspbuddy-db"],
+        "note": "Multica 与 BspBuddy 独立 UI / API / 数据，互不内嵌。"
+      },
+      {
+        "id": "deep-link",
+        "label": "深链互跳",
+        "focus": ["multica-ui", "bspbuddy-ui", "portal"],
+        "note": "桌面双开或带 agent/issue 上下文深链；无映射则回对方首页。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "用户",
+      "sublabel": "桌面 / 浏览器",
+      "pos": [40, 280],
+      "size": [120, 64]
+    },
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal 壳",
+      "sublabel": "身份 + 入口卡片",
+      "pos": [260, 280],
+      "size": [150, 64],
+      "tag": "新做"
+    },
+    {
+      "id": "idp",
+      "type": "security",
+      "label": "飞书 IdP",
+      "sublabel": "OAuth · 唯一登录",
+      "pos": [260, 80],
+      "size": [150, 64],
+      "tag": "union_id"
+    },
+    {
+      "id": "multica-ui",
+      "type": "frontend",
+      "label": "Multica UI",
+      "sublabel": "看板 · Chat · Agent",
+      "pos": [520, 180],
+      "size": [150, 64]
+    },
+    {
+      "id": "multica-api",
+      "type": "backend",
+      "label": "Multica API",
+      "sublabel": "Go · Chi · sqlc",
+      "pos": [760, 180],
+      "size": [150, 64],
+      "tag": "multica_auth JWT"
+    },
+    {
+      "id": "multica-db",
+      "type": "database",
+      "label": "Multica DB",
+      "sublabel": "PostgreSQL · workspace",
+      "pos": [1000, 180],
+      "size": [150, 64]
+    },
+    {
+      "id": "bspbuddy-ui",
+      "type": "frontend",
+      "label": "BspBuddy UI",
+      "sublabel": "工作台 · 治理中心",
+      "pos": [520, 400],
+      "size": [150, 64]
+    },
+    {
+      "id": "bspbuddy-api",
+      "type": "backend",
+      "label": "BspBuddy API",
+      "sublabel": "FastAPI",
+      "pos": [760, 400],
+      "size": [150, 64],
+      "tag": "Buddy JWT"
+    },
+    {
+      "id": "bspbuddy-db",
+      "type": "database",
+      "label": "BspBuddy DB",
+      "sublabel": "tenant · roles",
+      "pos": [1000, 400],
+      "size": [150, 64]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "身份平面（壳）",
+      "wraps": ["portal", "idp"]
+    },
+    {
+      "kind": "region",
+      "label": "Multica surface（独立会话）",
+      "wraps": ["multica-ui", "multica-api", "multica-db"]
+    },
+    {
+      "kind": "region",
+      "label": "BspBuddy surface（独立会话）",
+      "wraps": ["bspbuddy-ui", "bspbuddy-api", "bspbuddy-db"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-to-portal",
+      "from": "user",
+      "to": "portal",
+      "label": "打开入口",
+      "variant": "emphasis"
+    },
+    {
+      "id": "portal-to-idp",
+      "from": "portal",
+      "to": "idp",
+      "label": "飞书登录",
+      "variant": "security",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "portal-to-multica",
+      "from": "portal",
+      "to": "multica-ui",
+      "label": "进入 · code→JWT",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "portal-to-bspbuddy",
+      "from": "portal",
+      "to": "bspbuddy-ui",
+      "label": "进入 · code→JWT",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "multica-ui-api",
+      "from": "multica-ui",
+      "to": "multica-api",
+      "label": "API"
+    },
+    {
+      "id": "multica-api-db",
+      "from": "multica-api",
+      "to": "multica-db",
+      "label": "SQL"
+    },
+    {
+      "id": "bspbuddy-ui-api",
+      "from": "bspbuddy-ui",
+      "to": "bspbuddy-api",
+      "label": "API"
+    },
+    {
+      "id": "bspbuddy-api-db",
+      "from": "bspbuddy-api",
+      "to": "bspbuddy-db",
+      "label": "SQL"
+    },
+    {
+      "id": "deep-link-switch",
+      "from": "multica-ui",
+      "to": "bspbuddy-ui",
+      "label": "深链 / 双开",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 24
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "壳只做身份",
+      "items": [
+        "Portal 不承载业务 UI",
+        "仅飞书一次登录",
+        "产品间互跳靠静默换票"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Multica surface",
+      "items": [
+        "自己的 multica_auth JWT + workspace",
+        "Go API · 看板 / Agent / Task",
+        "路径：D:\\work\\multica-main"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "BspBuddy surface",
+      "items": [
+        "自己的 Buddy JWT + tenant/roles",
+        "FastAPI · 工作台 / 治理",
+        "路径：D:\\work\\BspBuddy"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "明确不做",
+      "items": [
+        "不合并业务用户表",
+        "不做内嵌两套 UI 的超级 App",
+        "不把两边重写成同一插件"
+      ]
+    }
+  ]
+}

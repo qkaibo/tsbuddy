@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal · 嵌入失败</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="is-desktop">
+  <main class="wrap" style="padding-top: 48px">
+    <h1>无法嵌入产品表面</h1>
+    <p class="hero-sub" id="msg">加载失败</p>
+    <p class="login-note">
+      BspBuddy：需本机已构建 embed（BspBuddy 仓 <code>npm run build</code>），并配置 <code>BSPBUDDY_ROOT</code>。<br />
+      Multica：需 Multica API 与 Web（默认 <code>http://127.0.0.1:3000</code>）已启动。<br />
+      请勿同时单独启动各产品独立 Desktop（会抢端口）。
+    </p>
+    <p>
+      <button type="button" class="btn btn-primary" data-desktop-nav="portal">返回 Portal</button>
+    </p>
+  </main>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const msg = q.get('msg') || '未知错误';
+    document.getElementById('msg').textContent = msg;
+  </script>
+  <script src="/desktop-chrome.js"></script>
+</body>
+</html>

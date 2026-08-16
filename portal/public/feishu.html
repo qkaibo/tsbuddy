@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>飞书授权（本地模拟）</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Portal<span class="brand-dot">·</span>统一入口</span>
+    <nav id="desktop-menu" class="titlebar-menu" hidden aria-label="窗口">
+      <button type="button" data-desktop-nav="portal" class="is-active">Portal</button>
+      <button type="button" data-desktop-nav="multica">Multica</button>
+      <button type="button" data-desktop-nav="bspbuddy">BspBuddy</button>
+    </nav>
+    <span class="spacer"></span>
+    <span id="desktop-badge" class="badge" hidden>Desktop</span>
+    <span class="badge badge-warn">本地模拟飞书</span>
+  </header>
+
+  <main class="wrap">
+    <p class="eyebrow">Feishu · Mock Consent</p>
+    <h1>飞书授权（本地模拟）</h1>
+    <p class="hero-sub">
+      dev 模式下用以下演示账号代替飞书授权界面。正式环境会跳转到飞书开放平台，
+      这里不会出现。
+    </p>
+
+    <div class="card login-card">
+      <div class="feishu-logo">飞</div>
+      <div id="user-options"><!-- JS 渲染 --></div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:16px;">
+        <button id="consent-btn" class="btn btn-accent" disabled>授权并继续</button>
+        <a class="backlink" href="/">取消，回到 Portal</a>
+      </div>
+      <p id="consent-error" class="card-status error" hidden></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>FEISHU_MODE=dev · 本页只出现在本地模拟模式</span>
+  </footer>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const redirectUri = params.get('redirect_uri') || '';
+    const state = params.get('state') || '';
+    let selected = null;
+
+    async function boot() {
+      try {
+        const res = await fetch('/mock/feishu/users');
+        const data = await res.json();
+        const box = document.getElementById('user-options');
+        box.innerHTML = data.users
+          .map(
+            (u) => `
+              <label class="user-option" data-id="${u.id}">
+                <input type="radio" name="user" value="${u.id}" />
+                <span>
+                  <span class="who">${u.name}</span><br />
+                  <span class="sub">${u.email}</span>
+                </span>
+              </label>`,
+          )
+          .join('');
+        box.querySelectorAll('.user-option').forEach((opt) => {
+          opt.addEventListener('click', () => {
+            selected = opt.dataset.id;
+            box.querySelectorAll('.user-option').forEach((o) => o.classList.toggle('selected', o === opt));
+            opt.querySelector('input').checked = true;
+            document.getElementById('consent-btn').disabled = false;
+          });
+        });
+      } catch (e) {
+        const box = document.getElementById('user-options');
+        box.innerHTML = '<p class="state-box state-error">加载演示用户失败：' + e.message + '</p>';
+      }
+    }
+
+    document.getElementById('consent-btn').addEventListener('click', () => {
+      if (!selected) return;
+      const url =
+        '/mock/feishu/authorize?user=' + encodeURIComponent(selected) +
+        '&auto=1&redirect_uri=' + encodeURIComponent(redirectUri) +
+        '&state=' + encodeURIComponent(state);
+      location.href = url;
+    });
+
+    boot();
+  </script>
+  <script src="/desktop-chrome.js"></script>
+</body>
+</html>

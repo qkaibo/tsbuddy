@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multica · 会话已建立</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="is-desktop is-surface-content">
+  <main class="wrap" style="padding-top: 48px">
+    <p class="eyebrow">Multica · Portal embed</p>
+    <h1>会话已建立</h1>
+    <p class="hero-sub" id="sub">正在确认 Multica 身份…</p>
+    <div id="meta" class="card" hidden style="margin-top: 24px; padding: 16px"></div>
+    <p id="hint" class="login-note" style="margin-top: 16px"></p>
+    <p style="margin-top: 24px">
+      <button type="button" class="btn btn-primary" id="open-web">打开 Multica Web</button>
+      <button type="button" class="btn" data-desktop-nav="portal">返回 Portal</button>
+    </p>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const webBase = (params.get('web') || 'http://127.0.0.1:3000').replace(/\/+$/, '');
+    const sub = document.getElementById('sub');
+    const meta = document.getElementById('meta');
+    const hint = document.getElementById('hint');
+
+    document.getElementById('open-web').onclick = () => {
+      if (window.portalDesktop?.showSurface) {
+        window.portalDesktop.showSurface('multica', { preferWeb: true });
+      } else {
+        location.href = webBase + '/login';
+      }
+    };
+
+    function renderUser(me, source) {
+      sub.textContent = '已用 Portal 换票拿到独立的 Multica 会话';
+      meta.hidden = false;
+      meta.innerHTML =
+        '<div><strong>' + (me.name || me.display_name || '') + '</strong></div>' +
+        '<div class="sub">' + (me.email || '') + '</div>' +
+        '<div class="sub" style="margin-top:8px">user_id ' + (me.id || '') +
+        (source ? ' · via ' + source : '') + '</div>';
+      hint.textContent =
+        '完整看板 UI 需要 Multica Web（' + webBase + '）就绪。Web 可用后点「打开 Multica Web」。';
+    }
+
+    async function verifyViaPortalProxy(token) {
+      const res = await fetch('/api/multica/me', {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      const me = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(me.error || me.message || 'HTTP ' + res.status);
+      return me;
+    }
+
+    window.bootMulticaSession = async function bootMulticaSession(payload) {
+      const data = payload || window.__PORTAL_MULTICA__ || {};
+      const token = data.token || '';
+      const user = data.user || null;
+
+      if (token) {
+        try {
+          localStorage.setItem('multica_token', token);
+        } catch (_) {}
+      }
+
+      if (user && (user.id || user.name || user.email)) {
+        renderUser(user, 'exchange');
+        // 后台用 Portal 同源代理再验一次（避免浏览器直连 :8080 的 CORS）
+        if (token) {
+          verifyViaPortalProxy(token)
+            .then((me) => renderUser(me, 'proxy'))
+            .catch(() => {});
+        }
+        return;
+      }
+
+      if (!token) {
+        sub.textContent = '缺少会话：请从 Portal「进入 Multica」重新签发';
+        return;
+      }
+
+      try {
+        const me = await verifyViaPortalProxy(token);
+        renderUser(me, 'proxy');
+      } catch (e) {
+        sub.textContent = '会话校验失败：' + (e && e.message ? e.message : e);
+      }
+    };
+
+    // 主进程可能稍晚注入 __PORTAL_MULTICA__
+    if (window.__PORTAL_MULTICA__) {
+      window.bootMulticaSession(window.__PORTAL_MULTICA__);
+    } else {
+      let n = 0;
+      const t = setInterval(() => {
+        n += 1;
+        if (window.__PORTAL_MULTICA__) {
+          clearInterval(t);
+          window.bootMulticaSession(window.__PORTAL_MULTICA__);
+        } else if (n > 40) {
+          clearInterval(t);
+          window.bootMulticaSession({});
+        }
+      }, 50);
+    }
+  </script>
+  <script src="/desktop-chrome.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+---
+description: Agent 任务执行环——入队、daemon claim、CLI runner、状态机
+globs: server/internal/daemon/**,server/internal/service/task*.go,server/internal/service/issue*.go,server/internal/handler/daemon*.go,server/pkg/agent/**,server/pkg/protocol/**,packages/core/agents/**,packages/core/chat/**
+alwaysApply: false
+---
+
+# Agent / Runtime / Task
+
+## 状态机
+
+`queued` → `dispatched` → (`waiting_local_directory`) → `running` → `completed` | `failed` | `cancelled`
+
+## 入队来源
+
+Issue 分配（非 backlog）/ @mention / Chat / Autopilot / Squad leader / rerun。
+
+关键路径：`IssueService` / `TaskService.Enqueue*` → `agent_task_queue` → `task:queued` → 唤醒 daemon。
+
+## Daemon 环
+
+1. `multica daemon` 或 Desktop `daemon-manager` 注册 runtime
+2. Agent 绑定 `runtime_id`
+3. Claim：`POST /api/daemon/tasks/claim`（或 WS RPC）
+4. `start` → `pkg/agent` 起对应 CLI（workdir + skills + `mat_` token）
+5. `progress` / `messages` / `usage` → `complete` | `fail`
+
+实现：`internal/daemon/daemon.go`、`internal/handler/daemon.go`、`internal/service/task.go`。
+
+## 前端注意
+
+- 工作中 agent / task snapshot 走 React Query（`agents/queries.ts`）
+- Chat：pending-task 模式（`packages/core/chat/pending.ts`），靠 WS `chat:*` / `task:*` 和解
+- Assignee 多态：`assignee_type` + `assignee_id`（member | agent）；权限用 `canAssignAgentToIssue`
+
+## 测试
+
+默认测试禁止调用用户本机 agent CLI。真 smoke 需 `agentintegration` + `MULTICA_RUN_REAL_AGENT_SMOKE=1`。

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mock 产品落地页</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span id="brand" class="brand">—</span>
+    <nav id="desktop-menu" class="titlebar-menu" hidden aria-label="窗口">
+      <button type="button" data-desktop-nav="portal">Portal</button>
+      <button type="button" data-desktop-nav="multica">Multica</button>
+      <button type="button" data-desktop-nav="bspbuddy">BspBuddy</button>
+    </nav>
+    <span class="spacer"></span>
+    <span id="desktop-badge" class="badge" hidden>Desktop</span>
+    <a id="back-link" class="backlink" href="/">回到 Portal</a>
+  </header>
+
+  <main class="wrap">
+    <div class="product-hero">
+      <p id="eyebrow" class="eyebrow">Product Surface · Mock</p>
+      <h1 id="title">—</h1>
+      <p id="subtitle" class="hero-sub">—</p>
+    </div>
+
+    <div class="card">
+      <p id="state" class="state-box state-loading">正在检查登录态…</p>
+
+      <div id="result" hidden style="margin-top:16px;">
+        <div class="user-chip">
+          <div id="u-avatar" class="user-avatar">?</div>
+          <div class="user-meta">
+            <div id="u-name" class="name">—</div>
+            <div id="u-account" class="sub">—</div>
+          </div>
+        </div>
+        <p id="u-scope" class="endpoint" style="margin-bottom:16px;">—</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a id="back-to-portal" class="btn" href="/">返回 Portal</a>
+          <button id="enter-again" class="btn btn-primary">再次进入（静默换票）</button>
+        </div>
+        <p id="auto-hint" class="login-note" hidden></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span id="real-endpoint">—</span>
+  </footer>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const product = params.get('product') || 'multica';
+    const code = params.get('code');
+    const returnUrl = params.get('return_url') || '/';
+
+    const $ = (id) => document.getElementById(id);
+    const isDesktop = Boolean(window.portalDesktop?.isDesktop);
+
+    function bindBackToPortal(el) {
+      if (!el || !isDesktop) return;
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.portalDesktop.focusPortal();
+      });
+    }
+
+    async function boot() {
+      bindBackToPortal($('back-link'));
+
+      // 高亮当前产品菜单项
+      const menu = document.getElementById('desktop-menu');
+      menu?.querySelectorAll('[data-desktop-nav]').forEach((el) => {
+        el.classList.toggle('is-active', el.getAttribute('data-desktop-nav') === product);
+      });
+
+      let meta;
+      try {
+        const mres = await fetch('/mock/' + product + '/meta');
+        meta = await mres.json();
+      } catch (e) {
+        $('title').textContent = '未知产品';
+        setState('error', '加载失败：' + e.message);
+        return;
+      }
+      document.title = meta.name + ' · Mock 落地页';
+      $('brand').textContent = meta.name + ' · Mock 落地页';
+      $('title').textContent = meta.name;
+      $('subtitle').textContent = meta.tagline + '。' + meta.desc;
+      $('eyebrow').textContent = 'Product Surface · Mock · ' + product;
+      $('real-endpoint').textContent = '此页对应真实 ' + meta.realSso + '；兑换接口对应 ' + meta.realEndpoint;
+
+      if (code) await exchange(meta);
+      else await checkSession(meta);
+    }
+
+    function setState(kind, text) {
+      const el = $('state');
+      el.className = 'state-box ' + (kind === 'loading' ? 'state-loading' : kind === 'ok' ? 'state-ok' : 'state-error');
+      el.textContent = text;
+    }
+
+    async function exchange(meta) {
+      setState('loading', '正在通过一次性 portal_code 换取 ' + meta.name + ' 会话…');
+      try {
+        const res = await fetch(meta.exchangePath, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'HTTP ' + res.status);
+
+        setState('ok', '登录成功 · 已获得独立的 ' + meta.name + ' 会话');
+        renderResult(meta, data);
+
+        if (returnUrl && returnUrl !== '/') {
+          const hint = $('auto-hint');
+          hint.hidden = false;
+          if (isDesktop) {
+            hint.textContent = '检测到 return_url，1.5 秒后 focus Portal（产品窗保留）';
+            setTimeout(() => window.portalDesktop.focusPortal(), 1500);
+          } else {
+            hint.textContent = '检测到 return_url，1.5 秒后自动返回：' + returnUrl;
+            setTimeout(() => (location.href = returnUrl), 1500);
+          }
+        }
+      } catch (e) {
+        setState('error', '换票失败：' + e.message);
+        showOnlyState();
+      }
+    }
+
+    async function checkSession(meta) {
+      try {
+        const res = await fetch('/mock/' + product + '/me');
+        const me = await res.json();
+        if (me.loggedIn) {
+          setState('ok', '已有登录态，无需重登（静默换票生效）');
+          renderResult(meta, me, true);
+        } else {
+          setState('error', '尚未登录：请从 Portal 入口进入本产品');
+          showOnlyState();
+        }
+      } catch (e) {
+        setState('error', '检查登录态失败：' + e.message);
+      }
+    }
+
+    function renderResult(meta, data, alreadyLoggedIn) {
+      $('result').hidden = false;
+      const user = data.user || {};
+      $('u-avatar').textContent = (user.name || '?').slice(0, 1);
+      $('u-name').textContent = user.name || '未命名用户';
+      const scope = product === 'multica' ? data.workspace : data.tenant;
+      $('u-account').textContent = 'account_id ' + user.id + ' · ' + (user.email || '');
+      $('u-scope').textContent =
+        product === 'multica'
+          ? 'workspace ' + scope.id + ' · ' + scope.name
+          : 'tenant ' + scope.id + ' · ' + scope.name + ' · roles ' + (scope.roles || []).join(',');
+
+      bindBackToPortal($('back-to-portal'));
+
+      $('enter-again').onclick = async () => {
+        const btn = $('enter-again');
+        btn.disabled = true;
+        btn.textContent = '签发中…';
+        try {
+          const res = await fetch('/api/portal/codes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ target: product, return_url: '/' }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'HTTP ' + res.status);
+          location.href = data.redirect_url;
+        } catch (e) {
+          btn.disabled = false;
+          btn.textContent = '重试';
+          setState('error', '再次进入失败：' + e.message);
+        }
+      };
+      if (alreadyLoggedIn) $('enter-again').textContent = '换一个新的 code 重新走一遍';
+    }
+
+    function showOnlyState() {
+      // 换票失败且没有会话时，隐藏结果区
+      $('result').hidden = true;
+    }
+
+    boot();
+  </script>
+  <script src="/desktop-chrome.js"></script>
+</body>
+</html>

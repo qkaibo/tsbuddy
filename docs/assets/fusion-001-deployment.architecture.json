@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "四系统部署拓扑",
+    "subtitle": "Multica 与专家系统单实例 · 知识库多实例 · 使用者经桌面或 IDE 接入",
+    "output": "docs/assets/fusion-001-deployment.html",
+    "visual_preset": "blueprint",
+    "animation": "none",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "entry",
+        "label": "统一入口",
+        "focus": ["portal-desktop", "multica", "expert"],
+        "note": "Portal 桌面飞书登录一次，进入 Multica；后端间经专家系统同步。"
+      },
+      {
+        "id": "knowledge",
+        "label": "知识供给",
+        "focus": ["expert", "kb-a", "kb-b"],
+        "note": "唯一专家系统把项目信息与 git 推送给多个知识库。"
+      }
+    ]
+  },
+  "components": [
+    { "id": "portal-desktop", "type": "frontend", "label": "Portal 桌面", "sublabel": "飞书登录 · 多实例", "pos": [80, 60], "size": [150, 64] },
+    { "id": "ide", "type": "frontend", "label": "前端 IDE", "sublabel": "研发工作台 · 多实例", "pos": [560, 60], "size": [150, 64] },
+    { "id": "multica", "type": "backend", "label": "Multica", "sublabel": "项目信息唯一真相源", "tag": "×1", "pos": [75, 280], "size": [160, 64] },
+    { "id": "expert", "type": "backend", "label": "专家系统", "sublabel": "BspBuddy · 治理与知识", "tag": "×1", "pos": [555, 280], "size": [160, 64] },
+    { "id": "kb-a", "type": "database", "label": "知识库 A", "sublabel": "拉代码 · 学习 · RAG", "pos": [460, 520], "size": [140, 60] },
+    { "id": "kb-b", "type": "database", "label": "知识库 B", "sublabel": "拉代码 · 学习 · RAG", "pos": [740, 520], "size": [140, 60] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "知识库 · N 个实例", "wraps": ["kb-a", "kb-b"], "pad": 16 }
+  ],
+  "connections": [
+    { "from": "portal-desktop", "to": "multica", "label": "进入", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "labelAt": [155, 202] },
+    { "from": "ide", "to": "expert", "label": "订阅专家", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "labelAt": [635, 202] },
+    { "from": "multica", "to": "expert", "label": "项目信息同步", "fromSide": "right", "toSide": "left" },
+    { "from": "expert", "to": "kb-a", "label": "推送 git", "fromSide": "bottom", "toSide": "top", "via": [[635, 430], [530, 430]] },
+    { "from": "expert", "to": "kb-b", "label": "推送 git", "fromSide": "right", "toSide": "top", "via": [[760, 312], [760, 430], [810, 430]] }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "单实例（×1）", "items": ["Multica：项目信息唯一真相源，仅一个部署", "专家系统：治理与知识中枢，仅一个部署", "全局唯一，变更须谨慎"] },
+    { "dot": "cyan", "title": "多实例（×N）", "items": ["知识库按项目 / 租户部署多个，统一接入专家系统", "使用者人人一个：Portal 桌面或前端 IDE", "多实例挂同一套单实例后端"] },
+    { "dot": "amber", "title": "接入与隔离", "items": ["Portal 统一入口，飞书登录后可进 Multica 或专家系统", "IDE 从 Multica 领取任务、订阅专家系统", "知识库可见性矩阵贯通 tenant / workspace，服务端过滤"] }
+  ]
+}
