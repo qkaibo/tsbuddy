@@ -1,6 +1,10 @@
 # 依赖
 node_modules/
 
+# Python 编译缓存
+__pycache__/
+*.pyc
+
 # 构建产物
 dist/
 build/
@@ -26,3 +30,6 @@ portal/.last-*.url
 Thumbs.db
 .idea/
 .vscode/
+
+# draw.io 自动备份
+docs/assets/.$*.bkp
