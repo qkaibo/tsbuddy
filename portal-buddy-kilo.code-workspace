@@ -1,0 +1,17 @@
+{
+  "folders": [
+    { "name": "tscoder", "path": "D:/work/tsbuddy" },
+    { "name": "BspBuddy", "path": "D:/work/BspBuddy" },
+    { "name": "multica-main", "path": "D:/work/multica-main" },
+    { "name": "kilocode-main", "path": "D:/work/kilocode-main" }
+  ],
+  "settings": {
+    "window.title": "${activeEditorFolderShort}${separator}${activeEditorShort}${separator}${rootName}",
+    "workbench.colorCustomizations": {
+      "statusBar.background": "#00838F",
+      "statusBar.foreground": "#FFFFFF",
+      "statusBar.noFolderBackground": "#00838F",
+      "statusBar.debuggingBackground": "#00838F"
+    }
+  }
+}

@@ -5,7 +5,7 @@ alwaysApply: true
 
 # 范围：别碰 Multica
 
-本对话默认 **BspBuddy + Portal（tsbuddy/portal）**。
+本对话默认 **BspBuddy + Portal（TsCoder/portal）**。
 
 ## 禁止
 
@@ -16,6 +16,6 @@ alwaysApply: true
 ## 允许
 
 - `D:\work\BspBuddy/**`
-- `D:\work\tsbuddy/docs/**`、`D:\work\tsbuddy/portal/**`（Portal 壳与文档；Buddy 对接）
+- `D:\work\TsCoder/docs/**`、`D:\work\TsCoder/portal/**`（Portal 壳与文档；Buddy 对接）
 
 用户点名改 Multica 时：拒绝，并请其切到 Multica 工作区 / 另一角色。
