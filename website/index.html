@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="description" content="TsBuddy — 统一入口：一次登录进出四个系统。Multica 项目管理中枢、BspBuddy 专家系统工作台、知识库引擎独立沉淀知识、TsCoder 编码现场执行。协作成工作流，缺一不可。" />
+  <title>TsBuddy — 统一入口 · Multica / BspBuddy / TsCoder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        TsBuddy
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#products">产品</a>
+        <a href="#knowledge">知识</a>
+        <a href="#how">机制</a>
+        <a href="#capabilities">能力</a>
+        <a href="#download">下载</a>
+        <a href="#ecosystem">生态</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-primary" href="#download">下载 TsBuddy</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">TsBuddy · 统一入口 · 四系统协作</p>
+          <h1>一套工作流，<em>四个系统协作</em></h1>
+          <p class="lead">
+            TsBuddy 统一入口，一次登录进出四个系统。Multica 管项目，BspBuddy 带领域专家，
+            知识库引擎沉淀可复用资产，TsCoder 在编码现场执行——协作成一条工作流，缺一不可。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#download">下载 TsBuddy →</a>
+            <a class="btn btn-ghost btn-lg" href="#products">了解四系统 →</a>
+          </div>
+          <p class="hero-note">统一入口 · 项目管理 · 专家系统 · 知识库 · 编码现场</p>
+        </div>
+
+        <aside class="diagram" aria-label="TsBuddy 四系统协作示意">
+          <div class="diagram-title">一次协作 · 四系统分工</div>
+          <div class="sys-grid">
+            <div class="sys-card sys-entry">
+              <strong>TsBuddy</strong>
+              <span>统一入口 · 一次登录</span>
+            </div>
+            <div class="sys-card">
+              <strong>Multica</strong>
+              <span>项目 · 需求 · 任务 · 验收</span>
+            </div>
+            <div class="sys-card">
+              <strong>BspBuddy</strong>
+              <span>领域专家 · SOP · 规则</span>
+            </div>
+            <div class="sys-card">
+              <strong>知识库引擎</strong>
+              <span>文档 · 概念 · 索引 · 检索</span>
+            </div>
+            <div class="sys-card">
+              <strong>TsCoder</strong>
+              <span>编码现场 · Agent 执行</span>
+            </div>
+          </div>
+          <p class="diagram-note">管理、专家、知识、执行协作成一条工作流，缺一不可。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band" id="products">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Products · 四系统</p>
+          <h2>谁也不是谁的附庸</h2>
+          <p>统一入口负责登录，项目管理负责规划，专家与知识负责供给，编码现场负责执行。每一件都无法单独成事。</p>
+        </div>
+        <div class="products products--four">
+          <article class="product">
+            <div class="product-head">
+              <span class="product-tag tag-ready">管理</span>
+              <span class="product-en">Multica</span>
+            </div>
+            <h3>项目管理中枢</h3>
+            <p>需求、里程碑、任务、验收看板。PM 规划与指派，agent 结果与 diff 实时挂回，项目信息唯一真相源。</p>
+            <a class="btn btn-ghost product-cta" href="#how">了解机制 →</a>
+            <p class="product-note">Web 使用 · 登录即进</p>
+          </article>
+          <article class="product">
+            <div class="product-head">
+              <span class="product-tag tag-soon">桌面版即将发布</span>
+              <span class="product-en">BspBuddy</span>
+            </div>
+            <h3>专家系统工作台</h3>
+            <p>领域专家注册、SOP / Skill / MCP 绑定、规则策略下发。召唤专家、编排任务与对话的治理中枢。</p>
+            <a class="btn btn-ghost product-cta" href="#how">了解机制 →</a>
+            <p class="product-note">Electron 桌面应用 · Windows / macOS</p>
+          </article>
+          <article class="product">
+            <div class="product-head">
+              <span class="product-tag tag-ready">独立系统</span>
+              <span class="product-en">Knowledge Engine</span>
+            </div>
+            <h3>知识库引擎</h3>
+            <p>文档入库 → OKF 概念化 → 分块索引 → 语义检索。领域 / 基线 / 项目三层空间，沉淀须过审核，引用可回传。</p>
+            <a class="btn btn-ghost product-cta" href="#knowledge">了解分层知识 →</a>
+            <p class="product-note">随 BspBuddy 提供 · 可独立部署</p>
+          </article>
+          <article class="product">
+            <div class="product-head">
+              <span class="product-tag tag-ready">可下载</span>
+              <span class="product-en">TsCoder</span>
+            </div>
+            <h3>编码现场</h3>
+            <p>VS Code 扩展：对话生成代码、终端执行、内联补全、Agent 多会话。订阅专家、领取任务、安装技能，同屏完成。</p>
+            <a class="btn btn-primary product-cta" href="./downloads/tsbuddy-code-7.4.20.vsix" download>
+              下载 IDE · v7.4.20
+            </a>
+            <p class="product-note">Windows · macOS · Linux（VS Code）</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Why · 为什么是四个系统</p>
+          <h2>单一系统无法工作，协作才是本体</h2>
+          <p>管理、专家、知识、执行拆开各司其职，再经统一入口协作成一条工作流——每个环节都有真相源，不靠口头。</p>
+        </div>
+        <div class="why-grid">
+          <article class="why-item">
+            <h3>管理有真相源</h3>
+            <p>Multica 是项目信息唯一入口：需求、任务、验收一条链，结果与 diff 挂回，不靠口头对进度。</p>
+          </article>
+          <article class="why-item">
+            <h3>专家与规则在后台</h3>
+            <p>BspBuddy 统一治理领域专家、SOP 与规则策略；专家可绑定、可订阅，不塞进提示词里堆。</p>
+          </article>
+          <article class="why-item">
+            <h3>知识库独立沉淀</h3>
+            <p>知识库引擎是独立的系统：文档到语义检索一条链，三层空间隔离，沉淀须过审核，可独立部署。</p>
+          </article>
+          <article class="why-item">
+            <h3>编码在现场完成</h3>
+            <p>TsCoder 在 VS Code 里执行 Agent：领取任务、订阅专家、检索知识、安装技能，工作流就在你日常工具里。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="knowledge">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Knowledge · 知识库引擎</p>
+          <h2>独立的知识底座，三层空间</h2>
+          <p>领域公共经验、基线 BSP 与手册、项目私有 overlay——文档入库、概念化、索引、检索，冲突时项目说了算。</p>
+        </div>
+        <div class="layers">
+          <div class="layer-list">
+            <article class="layer">
+              <div class="layer-rank">1</div>
+              <div>
+                <h3>Project · 项目私有</h3>
+                <p>overlay、DTS 改动、专属 FV / 原理图。项目间物理隔离，agent 问不到别项配置。</p>
+              </div>
+              <span class="prio">最高优先</span>
+            </article>
+            <article class="layer">
+              <div class="layer-rank">2</div>
+              <div>
+                <h3>Baseline · 基线公共</h3>
+                <p>某版 BSP 公共代码与芯片 datasheet（如 SW5100 + PM7250B）。同基线多项目共享。</p>
+              </div>
+              <span class="prio">次优先</span>
+            </article>
+            <article class="layer">
+              <div class="layer-rank">3</div>
+              <div>
+                <h3>Domain · 领域公共</h3>
+                <p>跨项目 SOP、排错路径、概念说明——人沉淀的通用经验，不是某一版 BSP 私货。</p>
+              </div>
+              <span class="prio">兜底</span>
+            </article>
+          </div>
+          <aside class="engine-flow" aria-label="知识库引擎流水线">
+            <div class="engine-title">引擎流水线</div>
+            <ol class="engine-steps">
+              <li>
+                <span class="engine-dot"></span>
+                <div>
+                  <strong>文档入库</strong>
+                  <span>上传 / 推送 git 地址</span>
+                </div>
+              </li>
+              <li>
+                <span class="engine-dot"></span>
+                <div>
+                  <strong>OKF 概念化</strong>
+                  <span>抽取概念页 · 链接 · 引用</span>
+                </div>
+              </li>
+              <li>
+                <span class="engine-dot"></span>
+                <div>
+                  <strong>分块索引</strong>
+                  <span>bucket / chunk · 向量与摘要</span>
+                </div>
+              </li>
+              <li>
+                <span class="engine-dot"></span>
+                <div>
+                  <strong>语义检索</strong>
+                  <span>scope 门禁 · 引用回传</span>
+                </div>
+              </li>
+            </ol>
+          </aside>
+        </div>
+        <div class="metrics">
+          <div class="metric"><strong>更准</strong>分层检索，直达相关</div>
+          <div class="metric"><strong>更稳</strong>基线可靠，经验可沉淀</div>
+          <div class="metric"><strong>更快</strong>优先匹配当前项目</div>
+          <div class="metric"><strong>更私</strong>项目知识安全隔离</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Mechanism · 机制</p>
+          <h2>一条协作流，从项目到可拍板的结论</h2>
+          <p>项目从 Multica 来，专家与规则从 BspBuddy 来，知识从知识库引擎来，编码在 TsCoder 完成；最终决策在你手里。</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <h3>项目在 Multica 就绪</h3>
+            <p>需求、里程碑、任务从管理中枢来；研发领取 Issue，自动带上项目上下文。</p>
+          </article>
+          <article class="step">
+            <h3>选定领域专家</h3>
+            <p>如充电专家。人设、SOP、技能与知识空间已在 BspBuddy 绑定。</p>
+          </article>
+          <article class="step">
+            <h3>知识从引擎来</h3>
+            <p>知识库引擎独立供给 Domain + Baseline + 项目私有空间，TsCoder 内同款 scope 门禁。</p>
+          </article>
+          <article class="step">
+            <h3>审阅引用并拍板</h3>
+            <p>看见出处与成本，采纳、打回或继续追问；成果挂回 Multica 验收。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="surfaces">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Systems · 四系统分工</p>
+          <h2>一个入口，四个系统</h2>
+          <p>登录一次，管理、知识与执行在同一套工作流里，谁也不是谁的附庸。</p>
+        </div>
+        <div class="surfaces surfaces--four">
+          <article class="surface">
+            <div class="surface-visual" aria-hidden="true">
+              <div class="fake-ui">
+                <div class="fake-cols" style="grid-template-columns: repeat(3,1fr);">
+                  <div class="fake-bar" style="width:100%"></div>
+                  <div class="fake-bar accent" style="width:100%"></div>
+                  <div class="fake-bar" style="width:100%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="surface-body">
+              <h3>Multica 项目管理</h3>
+              <p>需求 / 任务 / 验收看板，agent 结果与 diff 实时回流。</p>
+            </div>
+          </article>
+          <article class="surface">
+            <div class="surface-visual" aria-hidden="true">
+              <div class="fake-ui">
+                <div class="fake-bar" style="width:70%"></div>
+                <div class="fake-bar accent" style="width:55%"></div>
+                <div class="fake-bar" style="width:85%"></div>
+              </div>
+            </div>
+            <div class="surface-body">
+              <h3>BspBuddy 专家工作台</h3>
+              <p>专家 / SOP / Skill / 规则治理，绑定与编排的主入口。</p>
+            </div>
+          </article>
+          <article class="surface">
+            <div class="surface-visual" aria-hidden="true">
+              <div class="fake-ui">
+                <div class="fake-bar accent" style="width:55%"></div>
+                <div class="fake-bar" style="width:75%"></div>
+                <div class="fake-bar" style="width:60%"></div>
+              </div>
+            </div>
+            <div class="surface-body">
+              <h3>知识库引擎</h3>
+              <p>文档 → 概念 → 索引 → 检索，三层空间隔离，可独立部署。</p>
+            </div>
+          </article>
+          <article class="surface">
+            <div class="surface-visual" aria-hidden="true">
+              <div class="fake-ui">
+                <div class="fake-cols">
+                  <div class="fake-side"></div>
+                  <div class="fake-main">
+                    <div class="fake-bar accent"></div>
+                    <div class="fake-bar"></div>
+                    <div class="fake-bar"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="surface-body">
+              <h3>TsCoder 编码现场</h3>
+              <p>VS Code 内 Agent 执行、订阅专家、任务列表同屏。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Capabilities · 能力</p>
+          <h2>你拿到的是一套可协作的系统</h2>
+          <p>不是提示词玩具：项目有真相源、专家可绑定、知识可检索、执行在现场，各环节能对上话。</p>
+        </div>
+        <div class="caps">
+          <article class="cap">
+            <div class="cap-num">01</div>
+            <h3>专家资源绑定</h3>
+            <p>SOP、Skill、MCP、知识空间、模型——按专家 Scope 管理，运行时统一进 Manifest。</p>
+          </article>
+          <article class="cap">
+            <div class="cap-num">02</div>
+            <h3>MCP 知识检索</h3>
+            <p>后台知识库负责索引与隔离；对话经 MCP 带 scope 检索，引用可回传。</p>
+          </article>
+          <article class="cap">
+            <div class="cap-num">03</div>
+            <h3>你是决策者</h3>
+            <p>下达目标、看过程与出处、随时介入。专家辅助，拍板在你，成果挂回项目验收。</p>
+          </article>
+        </div>
+        <div class="pill-row" aria-label="能力标签">
+          <span class="pill">项目真相源</span>
+          <span class="pill">多轮对话</span>
+          <span class="pill">SOP 执行</span>
+          <span class="pill">Skill / MCP</span>
+          <span class="pill">三层知识空间</span>
+          <span class="pill">引用可见</span>
+          <span class="pill">结果回流</span>
+          <span class="pill">可私有部署</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="compare">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Your role · 你的角色</p>
+          <h2>从提问者，到带专家的工程师</h2>
+          <p>用通用 Chat 你得学会怎么问；用编码助手你还得说清怎么做；用 TsBuddy，管理、专家与执行协作成一条工作流。</p>
+        </div>
+        <div class="compare">
+          <article class="role">
+            <div class="label">ChatGPT / Claude</div>
+            <h3>提示者</h3>
+            <p>上下文靠你贴，领域深度靠临时堆提示词。</p>
+          </article>
+          <article class="role">
+            <div class="label">Cursor / Codex</div>
+            <h3>指令者</h3>
+            <p>强在改代码；跨项目领域经验与基线手册不在默认射程。</p>
+          </article>
+          <article class="role featured">
+            <div class="label">TsBuddy · Multica + BspBuddy + TsCoder</div>
+            <h3>带专家的工程师</h3>
+            <p>管理有真相源、专家与知识在后台、编码在现场——你定目标与项目，系统各司其职协作成事。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecosystem">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Ecosystem · 生态 · 规划中</p>
+          <h2>可沉淀的五类资产</h2>
+          <p>把打磨好的流程与团队配置留下来——自己用，或在租户内分享。</p>
+        </div>
+        <div class="eco">
+          <article class="eco-item">
+            <div class="en">SOP</div>
+            <h3>流程</h3>
+            <p>可执行的领域状态机</p>
+          </article>
+          <article class="eco-item">
+            <div class="en">Skill</div>
+            <h3>技能</h3>
+            <p>分析与操作能力包</p>
+          </article>
+          <article class="eco-item">
+            <div class="en">MCP</div>
+            <h3>工具</h3>
+            <p>知识库与外部系统</p>
+          </article>
+          <article class="eco-item">
+            <div class="en">Space</div>
+            <h3>知识空间</h3>
+            <p>Domain / Baseline / Project</p>
+          </article>
+          <article class="eco-item">
+            <div class="en">Team</div>
+            <h3>专家团</h3>
+            <p>一键复用团队配置</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="download">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Download · 下载</p>
+          <h2>现在就下载</h2>
+          <p>TsCoder IDE 立即可用；TsBuddy 总入口与 BspBuddy 桌面版安装包构建中，发布后同页更新。</p>
+        </div>
+        <div class="downloads">
+          <article class="dl-card dl-primary">
+            <div class="dl-head">
+              <span class="dl-name">TsBuddy 总入口</span>
+              <span class="dl-version">即将发布</span>
+            </div>
+            <p class="dl-desc">一次登录，进出四个系统的桌面客户端。单窗切换 Multica / BspBuddy / TsCoder，会话静默换票不重登。</p>
+            <ul class="dl-meta">
+              <li>Windows · macOS</li>
+              <li>Web 亦可（无需安装）</li>
+            </ul>
+            <span class="btn btn-disabled btn-lg dl-cta" aria-disabled="true">下载 TsBuddy · 即将发布</span>
+            <p class="install-hint">安装后飞书登录一次，即可在四个系统间切换。构建产物就绪后将在此页直接下载。</p>
+          </article>
+          <article class="dl-card">
+            <div class="dl-head">
+              <span class="dl-name">TsCoder IDE</span>
+              <span class="dl-version">v7.4.20</span>
+            </div>
+            <p class="dl-desc">VS Code AI coding agent 扩展。对话写码、终端执行、内联补全、Agent Manager 多会话编排。</p>
+            <ul class="dl-meta">
+              <li>VS Code <code>^1.105</code></li>
+              <li>Windows · macOS · Linux</li>
+            </ul>
+            <a class="btn btn-primary btn-lg dl-cta" href="./downloads/tsbuddy-code-7.4.20.vsix" download>
+              下载 .vsix
+            </a>
+            <p class="install-hint">
+              安装：VS Code → 扩展面板 → 右上「⋯」→ <em>从 VSIX 安装…</em>，选择下载的 .vsix 文件。
+            </p>
+          </article>
+          <article class="dl-card">
+            <div class="dl-head">
+              <span class="dl-name">BspBuddy 桌面版</span>
+              <span class="dl-version">即将发布</span>
+            </div>
+            <p class="dl-desc">专家系统桌面工作台：召唤专家、管理 SOP / Skill / 绑定，对话与任务编排主入口。</p>
+            <ul class="dl-meta">
+              <li>Windows（<code>.exe</code>）</li>
+              <li>macOS（<code>.dmg</code>）</li>
+            </ul>
+            <span class="btn btn-disabled btn-lg dl-cta" aria-disabled="true">安装包构建中</span>
+            <p class="install-hint">构建产物就绪后将在此页直接下载，无需等待分发渠道。</p>
+          </article>
+          <article class="dl-card">
+            <div class="dl-head">
+              <span class="dl-name">知识库引擎</span>
+              <span class="dl-version">可独立部署</span>
+            </div>
+            <p class="dl-desc">文档 → OKF 概念化 → 分块索引 → 语义检索；三层空间隔离，沉淀过审核。</p>
+            <ul class="dl-meta">
+              <li>随 BspBuddy 提供</li>
+              <li>可独立部署</li>
+            </ul>
+            <a class="btn btn-ghost btn-lg dl-cta" href="#knowledge">了解分层知识 →</a>
+            <p class="install-hint">随 BspBuddy 桌面版提供；也可按团队需求独立部署。</p>
+          </article>
+          <article class="dl-card">
+            <div class="dl-head">
+              <span class="dl-name">Multica</span>
+              <span class="dl-version">无需下载</span>
+            </div>
+            <p class="dl-desc">项目管理中枢：需求、里程碑、任务、验收看板。Web 使用，登录即进。</p>
+            <ul class="dl-meta">
+              <li>经 TsBuddy 入口进入</li>
+              <li>Web / Desktop 均可</li>
+            </ul>
+            <a class="btn btn-ghost btn-lg dl-cta" href="#products">了解四系统 →</a>
+            <p class="install-hint">登录 TsBuddy 后直接进入，无需单独安装。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="cta">
+      <div class="wrap">
+        <h2>把项目、专家、知识与编码，交给一套协作系统。</h2>
+        <p>TsBuddy —— 统一入口。Multica 管项目，BspBuddy 带专家与规则，知识库引擎沉淀知识，TsCoder 编码执行；协作成工作流，缺一不可。</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="#download">下载 TsBuddy</a>
+          <a class="btn btn-ghost btn-lg" href="#products">了解四系统</a>
+        </div>
+        <div class="badges">
+          <span>MCP</span>
+          <span>可私有部署</span>
+          <span>统一入口 · 四系统协作</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <strong style="color:var(--text)">TsBuddy</strong>
+        <div>统一入口。Multica 管项目，BspBuddy 带领域专家与规则，知识库引擎沉淀知识，TsCoder 在编码现场执行——四系统协作成工作流。</div>
+        <div style="margin-top:0.5rem">© 2026 TsBuddy · Multica · BspBuddy · TsCoder</div>
+      </div>
+      <div class="footer-links">
+        <a href="#products">产品</a>
+        <a href="#knowledge">知识库</a>
+        <a href="#download">下载</a>
+        <a href="https://modelcontextprotocol.io/" rel="noopener" target="_blank">MCP</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
