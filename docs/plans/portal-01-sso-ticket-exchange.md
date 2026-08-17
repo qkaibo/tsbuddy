@@ -117,7 +117,7 @@ Authorization: Portal session（飞书登录后）
 
 | Commit | 仓 | 说明 |
 |--------|-----|------|
-| `docs(portal): feishu-only SSO plan` | tsbuddy | 本文档修订 |
+| `docs(portal): feishu-only SSO plan` | TsCoder | 本文档修订 |
 | `feat(auth): portal feishu SSO exchange` | multica-main | `/auth/portal` + union_id 映射 |
 | `feat(auth): portal feishu SSO exchange` | BspBuddy | `/api/auth/portal` |
 | `feat(portal): feishu oauth shell and code issuer` | Portal | 壳 + BFF |

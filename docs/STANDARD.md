@@ -23,8 +23,11 @@ docs/
 ├── plans/              ← 实现计划（分期任务 + 改动范围 + 提交批次）
 │   ├── 01-xxx.md
 │   └── ...
-└── reference/          ← 纯数据参考（API 清单、枚举字典、页面流程）
-    ├── ref-001-xxx.md
+├── reference/          ← 纯数据参考（API 清单、枚举字典、页面流程）
+│   ├── ref-001-xxx.md
+│   └── ...
+└── discussions/        ← 头脑风暴 / 讨论纪要（非决策，可能随时废弃）
+    ├── {domain}-{NNN}-{slug}.md
     └── ...
 ```
 
@@ -32,6 +35,7 @@ docs/
 - 一种类型一个子目录，不混放
 - 每个文档一个文件，不合并
 - 治理文档（STANDARD / WORKFLOW）直接放在 `docs/` 根，不另建子目录
+- **Discussions 记录未定论的设计发散，一旦收敛为决策就应迁移到对应类型（prd / tech-spec / plan）并从 discussions/ 移除**
 
 ---
 
@@ -59,6 +63,7 @@ docs/
 | Tech Spec | docs/tech-spec/{domain}-{NNN}-{slug}.md | 域内三位，如 agents-001 |
 | Reference | docs/reference/{domain}-{NNN}-{slug}.md | 域内三位，如 agents-001 |
 | Plan | docs/plans/{domain}-{NN}-{slug}.md | 域内两位，如 agents-01 |
+| Discussions | docs/discussions/{domain}-{NNN}-{slug}.md | 域内三位，如 agents-001 |
 
 ### 规则
 

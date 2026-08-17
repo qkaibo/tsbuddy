@@ -16,7 +16,7 @@ related: [skillhub-002, skillhub-001]
 | 项 | 说明 |
 |---|---|
 | BspBuddy Runtime / files / download | **已对齐**（见 Tech Spec）；主路径 runtime+files |
-| `platform=tsbuddy` install-prompt | Buddy 已接受；落盘文案 `.kilo/skills`；**不阻塞**本 Plan（扩展自行 runtime+files） |
+| `platform=tscoder` install-prompt | Buddy 已接受；落盘文案 `.kilo/skills`；**不阻塞**本 Plan（扩展自行 runtime+files） |
 | skillhub-001 | 列表 / session 芯片已就绪 |
 
 ## 分期

@@ -98,11 +98,11 @@ ZIP 内常见布局：`{slug}/SKILL.md`、`{slug}/scripts/...`。解压到 `.kil
 
 | 方法 | 路径 | 现状 |
 |---|---|---|
-| GET | `/{slug}/install-prompt?platform=&tenant_id=` | Buddy 接受 `cursor` \| `bspbuddy` \| **`tsbuddy`** |
+| GET | `/{slug}/install-prompt?platform=&tenant_id=` | Buddy 接受 `cursor` \| `bspbuddy` \| **`TsCoder`** |
 
-**平台品牌：** IDE 消费端平台 ID 为 **`tsbuddy`（TsBuddy）**，勿用 `kilo` 作为我方枚举。落盘目录仍为 `.kilo/skills/{slug}/`（Kilo 引擎技能发现约定，与品牌名解耦）。
+**平台品牌：** IDE 消费端平台 ID 为 **`TsCoder`（TsCoder）**，勿用 `kilo` 作为我方枚举。落盘目录仍为 `.kilo/skills/{slug}/`（Kilo 引擎技能发现约定，与品牌名解耦）。
 
-扩展端可不依赖此接口（自行 runtime+files 装盘）；`platform=tsbuddy` 用于统一「一键安装提示」文案。
+扩展端可不依赖此接口（自行 runtime+files 装盘）；`platform=tscoder` 用于统一「一键安装提示」文案。
 
 ### 3.5 发现刷新（Kilo CLI）
 
@@ -157,7 +157,7 @@ UI「安装」
 | 项 | 结论 |
 |---|---|
 | 完整包下载 API「是否存在」 | **已存在**：runtime+files 与 ZIP |
-| `platform=tsbuddy` | **已实现**（Buddy install-prompt）；落盘路径仍为 `.kilo/skills`；扩展可不依赖本接口 |
+| `platform=tscoder` | **已实现**（Buddy install-prompt）；落盘路径仍为 `.kilo/skills`；扩展可不依赖本接口 |
 | 真·文件监视热加载 | 仍属 skillhub-02 P2；本规格仅要求安装后 reload |
 | 远端 `POST .../run` 代跑 | 不做于本规格（Agent 本地执行） |
 

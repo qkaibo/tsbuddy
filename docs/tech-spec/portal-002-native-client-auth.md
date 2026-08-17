@@ -9,7 +9,7 @@ related: [portal-001-unified-entry, portal-01-sso-ticket-exchange, portal-001-fe
 
 ## 概述
 
-`portal-001` 的「一次飞书登录」目前只覆盖两类客户端：**Web surface**（浏览器 cookie）与 **Desktop**（自定义协议深链）。本 Spec 把 **kilocode（TsBuddy IDE 扩展）** 作为第三类客户端接入同一入口：kilocode 走飞书授权 → **同时**换 Multica JWT + BspBuddy token → 任务与专家共用同一登录态。
+`portal-001` 的「一次飞书登录」目前只覆盖两类客户端：**Web surface**（浏览器 cookie）与 **Desktop**（自定义协议深链）。本 Spec 把 **kilocode（TsCoder IDE 扩展）** 作为第三类客户端接入同一入口：kilocode 走飞书授权 → **同时**换 Multica JWT + BspBuddy token → 任务与专家共用同一登录态。
 
 **核心判断：不另搞一套飞书应用，不复用 PAT。** 飞书 OAuth 的权威实现唯一在 Portal，Multica 后端只是「收 code 换 JWT」的被动方。kilocode 复用这条既有链路，Multica 侧**零改动**。
 
@@ -26,7 +26,7 @@ related: [portal-001-unified-entry, portal-01-sso-ticket-exchange, portal-001-fe
 
 ### 1. 飞书 OAuth 只在 Portal
 
-```11:18:D:\work\tsbuddy\portal\lib\feishu.js
+```11:18:D:\work\TsCoder\portal\lib\feishu.js
   function authorizeUrl(state) {
     if (mode === 'prod') {
       const p = new URLSearchParams({ app_id: appId, redirect_uri: redirectUri, state });
@@ -80,7 +80,7 @@ kilocode 只要把换来的 JWT 写进 `~/.multica/config.json`，现有 `loadMu
 
 ## 关键缺口：Portal 签发 code 绑着 cookie
 
-```135:141:D:\work\tsbuddy\portal\server.js
+```135:141:D:\work\TsCoder\portal\server.js
 app.post('/api/portal/codes', (req, res) => {
   const s = portalSession(req);
   if (!s) return res.status(401).json({ error: 'unauthorized', message: '请先在 Portal 完成飞书登录' });
@@ -98,8 +98,8 @@ kilocode「飞书登录」按钮
   │  生成 state，打开系统浏览器
   ▼
 Portal GET /auth/feishu/authorize
-        ?client_id=tsbuddy-ide
-        &redirect_uri=vscode://tsbuddy.tsbuddy-code/multica/auth
+        ?client_id=TsCoder-ide
+        &redirect_uri=vscode://tscoder.tscoder-code/multica/auth
         &state=…
   │  校验 client_id / redirect_uri 白名单 → 存 state
   ▼
@@ -127,16 +127,16 @@ Native 客户端授权发起端点（区别于现有直接跳飞书的 `/auth/fe
 
 ```http
 GET /auth/feishu/authorize
-    ?client_id=tsbuddy-ide
-    &redirect_uri=vscode://tsbuddy.tsbuddy-code/multica/auth
+    ?client_id=TsCoder-ide
+    &redirect_uri=vscode://tscoder.tscoder-code/multica/auth
     &state=<opaque>
     &multica_api_url=<可选，kilocode 换票要打的 Multica API origin>
 ```
 
 | 参数 | 说明 |
 |------|------|
-| `client_id` | 白名单内的 Native 客户端标识（首期：`tsbuddy-ide`） |
-| `redirect_uri` | **推荐** `http://127.0.0.1:<port>/multica/auth`（插件本机回环，跨 IDE 可靠）。仍兼容 `*://tsbuddy.tsbuddy-code/…` 自定义协议。拒绝非本机的 `http(s)` |
+| `client_id` | 白名单内的 Native 客户端标识（首期：`TsCoder-ide`） |
+| `redirect_uri` | **推荐** `http://127.0.0.1:<port>/multica/auth`（插件本机回环，跨 IDE 可靠）。仍兼容 `*://tscoder.tscoder-code/…` 自定义协议。拒绝非本机的 `http(s)` |
 | `state` | 不透明回显值；Portal 透传并在回调原样返回，kilocode 校验防 CSRF |
 | `multica_api_url` | 可选；kilocode 用它确定换票目标，写入本地配置 |
 
@@ -159,7 +159,7 @@ Portal 存 `state → { client_id, redirect_uri, multica_api_url, ts }`（TTL �
 
 | # | 内容 | 挂点 |
 |---|------|------|
-| 1 | 注册 URI handler：`window.registerUriHandler` 收 `vscode://tsbuddy.tsbuddy-code/multica/auth` | extension activate |
+| 1 | 注册 URI handler：`window.registerUriHandler` 收 `vscode://tscoder.tscoder-code/multica/auth` | extension activate |
 | 2 | 「登录」按钮 → 生成 `state` → `vscode.env.openExternal(portal authorize url)` | 任务 Tab 未登录态 |
 | 3 | URI handler 校验 `state` 回显 → `POST {multicaApiUrl}/auth/portal {code}` → 拿 JWT | extension host |
 | 4 | 写 `~/.multica/config.json`（`token` + `baseUrl`） | 复用 `readCliProfile` 读取路径 |
@@ -172,7 +172,7 @@ Portal 存 `state → { client_id, redirect_uri, multica_api_url, ts }`（TTL �
 
 | 项 | 措施 |
 |----|------|
-| redirect_uri | **优先本机回环** `http://127.0.0.1:<port>/multica/auth`；兼容扩展协议 host=`tsbuddy.tsbuddy-code`。拒绝外网 http(s) |
+| redirect_uri | **优先本机回环** `http://127.0.0.1:<port>/multica/auth`；兼容扩展协议 host=`tscoder.tscoder-code`。拒绝外网 http(s) |
 | code | 一次性、TTL ≤ 60s、绑定 `target=multica` + `union_id`/`open_id`（沿用现有机制） |
 | state | 不透明回显 + kilocode 校验，防 CSRF 登录绑定 |
 | PKCE | **P1 不做**；短命一次性 code + 白名单已覆盖 IDE 场景主风险。若需加固，P2 给 Portal 增 `code_challenge`/`code_verifier`（S256）并在换票侧校验 |
@@ -182,7 +182,7 @@ Portal 存 `state → { client_id, redirect_uri, multica_api_url, ts }`（TTL �
 
 | 阶段 | 内容 | 仓库 |
 |------|------|------|
-| P1 | Portal：`/auth/feishu/authorize` + callback 分叉 + redirect_uri 白名单 | tsbuddy/portal |
+| P1 | Portal：`/auth/feishu/authorize` + callback 分叉 + redirect_uri 白名单 | TsCoder/portal |
 | P1 | kilocode：URI handler + 登录按钮 + 换票 + 落地 + 多工作区选择 | kilocode |
 | P1 | Multica：**无改动**（联调验证 `/auth/portal` 对 Native 可用） | — |
 | P2 | PKCE 加固；token 过期静默续期 / 回 Portal 重登 | 三仓 |

@@ -29,7 +29,7 @@ related: [skillhub-001]
 
 - 加入我的技能 / 排行 → 仍非本域优先
 - Activity Bar 独立 SkillHub 视图
-- **Skill 安装到 `.kilo/skills`（platform=`tsbuddy`）→ 见 Plan `skillhub-02` / PRD `skillhub-002`**
+- **Skill 安装到 `.kilo/skills`（platform=`TsCoder`）→ 见 Plan `skillhub-02` / PRD `skillhub-002`**
 
 ## 验收
 

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专家系统业务模型全景画像 · 现状实现 + 讨论目标（fusion-001~010）</title>
+<style>
+  :root {
+    --bg: #020617;
+    --grid: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #475569;
+    --panel: rgba(15, 23, 42, 0.55);
+    --border: #1e293b;
+
+    --cyan: #22d3ee;  --cyan-fill: rgba(8, 51, 68, 0.45);
+    --green: #34d399; --green-fill: rgba(6, 78, 59, 0.45);
+    --purple: #a78bfa; --purple-fill: rgba(76, 29, 149, 0.4);
+    --amber: #fbbf24; --amber-fill: rgba(120, 53, 15, 0.32);
+    --rose: #fb7185; --rose-fill: rgba(136, 19, 55, 0.4);
+    --slate: rgba(30, 41, 59, 0.55);
+
+    --ok: #34d399; --warn: #fbbf24; --bad: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0);
+    background-size: 26px 26px;
+    color: var(--text);
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, "Microsoft YaHei", monospace;
+    padding: 40px 30px 70px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+
+  .head { margin-bottom: 26px; }
+  .head h1 { font-size: 24px; font-weight: 700; }
+  .head .sub { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { font-size: 11px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: var(--slate); }
+  .chip b { color: var(--text); font-weight: 600; }
+  .chip.live { color: var(--green); border-color: var(--green); }
+  .chip.disc { color: var(--amber); border-color: var(--amber); }
+
+  .section { margin-top: 34px; }
+  .sec-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .sec-title .num {
+    width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .sec-title h2 { font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+  .sec-title .note { color: var(--dim); font-size: 11px; margin-left: 4px; }
+  .n.live { background: var(--green-fill); color: var(--green); border: 1px solid var(--green); }
+  .n.disc { background: var(--amber-fill); color: var(--amber); border: 1px solid var(--amber); }
+  .n.evo { background: var(--cyan-fill); color: var(--cyan); border: 1px solid var(--cyan); }
+  .n.open { background: var(--rose-fill); color: var(--rose); border: 1px solid var(--rose); }
+
+  /* ===== 现状系统带 ===== */
+  .sys-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .sys {
+    border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+    padding: 14px 16px; border-top: 3px solid;
+  }
+  .sys h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
+  .sys .role { font-size: 10.5px; color: var(--muted); margin-bottom: 8px; }
+  .sys ul { list-style: none; }
+  .sys li { font-size: 11.5px; color: var(--muted); padding: 3px 0; padding-left: 12px; position: relative; }
+  .sys li::before { content: "▸"; position: absolute; left: 0; color: var(--dim); }
+  .sys li b { color: var(--text); font-weight: 600; }
+  .sys.portal  { border-top-color: var(--cyan); }
+  .sys.multica { border-top-color: var(--purple); }
+  .sys.ide     { border-top-color: var(--green); }
+  .sys.bsp     { border-top-color: var(--amber); }
+
+  .sys-row2 { grid-template-columns: repeat(3, 1fr); margin-top: 14px; }
+  .sys.kb     { border-top-color: var(--purple); }
+  .sys.skill  { border-top-color: var(--amber); }
+  .sys.rules  { border-top-color: var(--rose); }
+
+  /* ===== 硬边界 ===== */
+  .boundary {
+    margin-top: 14px; border: 1px dashed var(--rose); border-radius: 12px;
+    background: var(--rose-fill); padding: 12px 18px;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .boundary b { color: var(--rose); }
+  .boundary .b-list { display: flex; gap: 8px 22px; flex-wrap: wrap; margin-top: 6px; }
+  .boundary .b-list span { font-size: 11px; }
+
+  /* ===== 讨论目标模型 ===== */
+  .disc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .dm {
+    border: 1px dashed var(--amber); border-radius: 12px; background: var(--amber-fill);
+    padding: 14px 16px; position: relative;
+  }
+  .dm .tag { position: absolute; top: 10px; right: 12px; font-size: 10px; color: var(--amber); border: 1px solid var(--amber); border-radius: 6px; padding: 0 6px; }
+  .dm h4 { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 4px; }
+  .dm .src { font-size: 10px; color: var(--dim); margin-bottom: 8px; }
+  .dm ul { list-style: none; }
+  .dm li { font-size: 11.5px; color: var(--muted); padding: 3px 0; padding-left: 12px; position: relative; }
+  .dm li::before { content: "·"; position: absolute; left: 2px; color: var(--amber); font-weight: 700; }
+  .dm li b { color: var(--text); font-weight: 600; }
+  .dm li .k { color: var(--ok); } .dm li .y { color: var(--warn); }
+
+  /* ===== 演进衔接 ===== */
+  .evo { display: flex; flex-direction: column; gap: 10px; }
+  .evo-row {
+    display: grid; grid-template-columns: 1fr 34px 1fr; align-items: center; gap: 8px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 10px 14px;
+  }
+  .evo-row .from { font-size: 11.5px; color: var(--muted); }
+  .evo-row .from b { color: var(--cyan); }
+  .evo-row .arrow { text-align: center; color: var(--ok); font-size: 16px; font-weight: 700; }
+  .evo-row .to { font-size: 11.5px; color: var(--muted); }
+  .evo-row .to b { color: var(--amber); }
+  .evo-row .to .hold { color: var(--green); }
+
+  /* ===== 未决 ===== */
+  .open { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .oq {
+    border: 1px solid var(--border); border-left: 3px solid var(--warn);
+    border-radius: 10px; background: var(--panel); padding: 10px 14px; font-size: 11.5px; color: var(--muted);
+  }
+  .oq b { color: var(--warn); font-weight: 600; }
+
+  .foot { margin-top: 34px; color: var(--dim); font-size: 11px; display: flex; gap: 20px; flex-wrap: wrap; }
+  .foot b { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <h1>专家系统业务模型 · 全景画像</h1>
+    <div class="sub">现状已实现（fusion-001 四系统） + 讨论中的目标模型（fusion-003~010）—— 非决策，可随时废弃</div>
+    <div class="chips">
+      <span class="chip live"><b>▣ 已实现</b> fusion-001</span>
+      <span class="chip disc"><b>◇ 讨论中</b> fusion-003 ~ fusion-010</span>
+      <span class="chip"><b>路线</b> 现状 → 目标（不冲突衔接）</span>
+    </div>
+  </div>
+
+  <!-- ============ ① 现状已实现 ============ -->
+  <div class="section">
+    <div class="sec-title">
+      <span class="num n live">①</span>
+      <h2>现状已实现 · 四系统 + 硬边界</h2>
+      <span class="note">fusion-001，不冲突的部分，画实线</span>
+    </div>
+
+    <div class="sys-grid">
+      <div class="sys portal">
+        <h4>Portal 统一入口</h4>
+        <div class="role">全员 · 登录一次</div>
+        <ul>
+          <li><b>飞书 OAuth</b> 唯一登录</li>
+          <li>双入口：进入 Multica / BspBuddy</li>
+          <li>BFF <b>静默换票</b>，产品间无感互跳</li>
+        </ul>
+      </div>
+      <div class="sys multica">
+        <h4>Multica 项目中枢</h4>
+        <div class="role">PM · 项目信息唯一真源</div>
+        <ul>
+          <li>项目 / 客户 / 成员角色</li>
+          <li>需求 → Issue → 里程碑</li>
+          <li>指派执行（Member/Agent）→ daemon</li>
+          <li>看板 / 验收 / 报表</li>
+          <li><b>workspace 隔离</b> · 项目信息同步给 BspBuddy</li>
+        </ul>
+      </div>
+      <div class="sys ide">
+        <h4>IDE 研发工作台</h4>
+        <div class="role">研发 · 使用面</div>
+        <ul>
+          <li>任务列表 = Multica <b>投影</b>（无第二真源）</li>
+          <li>Agent 面板 · 评审 diff</li>
+          <li><b>专家订阅</b>（个人行为）· 知识注入</li>
+          <li>SkillHub 技能安装</li>
+        </ul>
+      </div>
+      <div class="sys bsp">
+        <h4>BspBuddy 治理面</h4>
+        <div class="role">研发 · 治理与知识</div>
+        <ul>
+          <li>专家注册表（A2A）</li>
+          <li><b>订阅关系 = 订阅即授权</b></li>
+          <li>A2A 委托（SSE 执行）</li>
+          <li>规则策略包强制下发</li>
+          <li>接收 Multica 事件 → 治理投影</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sys-grid sys-row2">
+      <div class="sys kb">
+        <h4>知识库</h4>
+        <div class="role">BspBuddy 内部组件</div>
+        <ul>
+          <li>接收推送 · <b>自行拉代码学习</b></li>
+          <li>RAG 供给 · 资产沉淀（过审）</li>
+          <li><b>可见性矩阵：tenant/workspace 服务端过滤</b></li>
+        </ul>
+      </div>
+      <div class="sys skill">
+        <h4>SkillHub</h4>
+        <div class="role">技能货架</div>
+        <ul>
+          <li>技能发布 / 版本 / 租户授权</li>
+          <li>IDE 浏览 → 本地安装</li>
+          <li>技能 = 能力包，专家 = 人/Agent</li>
+        </ul>
+      </div>
+      <div class="sys rules">
+        <h4>规则策略包</h4>
+        <div class="role">治理下发</div>
+        <ul>
+          <li>Rule + Rule Pack 编排</li>
+          <li>绑租户 / 项目 / Expert</li>
+          <li>IDE 打开自动同步生效集</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="boundary">
+      <b>硬边界</b>（现状约束，讨论中未破坏）
+      <div class="b-list">
+        <span>▸ 项目信息唯一真源 = Multica</span>
+        <span>▸ 知识库不直连 Multica</span>
+        <span>▸ IDE 无业务状态</span>
+        <span>▸ <b>BspBuddy 管治理不执行</b></span>
+        <span>▸ 执行真相源 = Multica Task</span>
+        <span>▸ 知识隔离靠服务端过滤，不靠自觉</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ② 讨论中的目标模型 ============ -->
+  <div class="section">
+    <div class="sec-title">
+      <span class="num n disc">②</span>
+      <h2>讨论中的目标业务模型</h2>
+      <span class="note">fusion-003~010，画虚线</span>
+    </div>
+
+    <div class="disc-grid">
+      <div class="dm">
+        <span class="tag">fusion-003</span>
+        <h4>成本模型</h4>
+        <div class="src">Token 三钱包</div>
+        <ul>
+          <li>L0~L4 人环分档（注入→全自动）</li>
+          <li>路由决策要便宜，委托才花钱</li>
+          <li>收费：订阅固定 / 用量计量 / 混合</li>
+          <li class="y"><b>知识便宜化、专家稀缺化</b></li>
+        </ul>
+      </div>
+      <div class="dm">
+        <span class="tag">fusion-004</span>
+        <h4>项目同步</h4>
+        <div class="src">投影 + 触发信号</div>
+        <ul>
+          <li>同步<b>投影</b>非项目数据本体</li>
+          <li>项目创建 → 预学习 git</li>
+          <li>自动配置默认专家 / 技能</li>
+          <li class="y">Issue 是否投影？未决</li>
+        </ul>
+      </div>
+      <div class="dm">
+        <span class="tag">fusion-005</span>
+        <h4>专家分类</h4>
+        <div class="src">多轴标签</div>
+        <ul>
+          <li><b>技术栈 × 业务域 × 职能</b> 三轴</li>
+          <li>治理属性（来源/级别）不进分类</li>
+          <li>字典必须有维护责任方</li>
+          <li class="y">轴匹配加权？未决</li>
+        </ul>
+      </div>
+      <div class="dm">
+        <span class="tag">fusion-006</span>
+        <h4>项目级授权</h4>
+        <div class="src">可见性 × 授权 × 匹配</div>
+        <ul>
+          <li>外包：用户→项目（可见性）</li>
+          <li>项目→专家（授权 = 雇佣）</li>
+          <li>候选集 = 匹配 ∩ 授权 − 排除</li>
+          <li class="y">白/黑名单优先级？未决</li>
+        </ul>
+      </div>
+      <div class="dm">
+        <span class="tag">fusion-007</span>
+        <h4>雇佣专家</h4>
+        <div class="src">PM 建项目 → 雇佣</div>
+        <ul>
+          <li>PM 雇佣专家绑定项目</li>
+          <li><b>研发加入项目</b>才能用（成员门槛）</li>
+          <li>模式：A 纯个人 / B 纯雇佣 / C 混合</li>
+          <li class="k">倾向 C：项目授权 + 个人算力</li>
+        </ul>
+      </div>
+      <div class="dm">
+        <span class="tag">fusion-008</span>
+        <h4>壳 / 资源解耦</h4>
+        <div class="src">专家 = 壳，模型 = 资源</div>
+        <ul>
+          <li>壳：指令/技能/知识，<b>一次制作便宜</b></li>
+          <li>资源：LLM token，按次消耗贵</li>
+          <li><b>订阅粒度 → 算力归属</b>（个人/项目/公司）</li>
+          <li class="k">公司不再兜底所有 token</li>
+        </ul>
+      </div>
+      <div class="dm">
+        <span class="tag">fusion-009</span>
+        <h4>BYOK 技术</h4>
+        <div class="src">key 存哪 / 怎么传</div>
+        <ul>
+          <li>三案：云端托管 / 客户端透传 / <b>壳下发本地执行</b></li>
+          <li>个人 key → OS keychain</li>
+          <li class="y">项目 key 多人共享？A2A 无模型字段？</li>
+        </ul>
+      </div>
+      <div class="dm">
+        <span class="tag">fusion-010</span>
+        <h4>执行位置</h4>
+        <div class="src">云端 vs 本地</div>
+        <ul>
+          <li>分界 = <b>过程控制权</b>（非算力位置）</li>
+          <li>云端：本地只拿结果；本地：壳+知识进本地 prompt</li>
+          <li class="y"><b>本地执行保密不成立</b>（BYOK 第三方 key 泄知识）</li>
+          <li class="k">知识 API：服务端过滤，保密区不落地</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ③ 现状 → 目标 演进衔接 ============ -->
+  <div class="section">
+    <div class="sec-title">
+      <span class="num n evo">③</span>
+      <h2>现状 → 目标的演进（不冲突的衔接）</h2>
+      <span class="note">现状能力升级为目标能力，非推翻</span>
+    </div>
+
+    <div class="evo">
+      <div class="evo-row">
+        <div class="from">现状 <b>订阅关系 = 订阅即授权</b>（个人行为）</div>
+        <div class="arrow">→</div>
+        <div class="to">目标 <b>项目雇佣授权</b>（PM 雇佣 + 研发成员门槛）</div>
+      </div>
+      <div class="evo-row">
+        <div class="from">现状 <b>专家订阅 + 对话注入</b></div>
+        <div class="arrow">→</div>
+        <div class="to">目标 <b>执行前上下文打包</b>（Issue 生命周期注入知识）</div>
+      </div>
+      <div class="evo-row">
+        <div class="from">现状 <b>项目信息同步</b>（fusion-001 ⑧）</div>
+        <div class="arrow">→</div>
+        <div class="to">目标 <b>同步触发预学习 + 配置默认专家</b>（fusion-004）</div>
+      </div>
+      <div class="evo-row">
+        <div class="from">现状 <b>A2AExpert 无分类字段</b></div>
+        <div class="arrow">→</div>
+        <div class="to">目标 <b>多轴标签</b>（技术栈×业务域×职能）</div>
+      </div>
+      <div class="evo-row">
+        <div class="from">现状 <b>BspBuddy 执行未定义「用谁的 key」</b></div>
+        <div class="arrow">→</div>
+        <div class="to">目标 <b>订阅粒度 → 算力归属</b>（个人/项目/公司模型）</div>
+      </div>
+      <div class="evo-row">
+        <div class="from">现状 <b>A2A 委托 = 云端执行</b>（BspBuddy 侧）</div>
+        <div class="arrow">→</div>
+        <div class="to">目标 <b>云端占主导 + 本地 BYOK 可选</b>（仅不涉密低价值场景）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ④ 未决问题 ============ -->
+  <div class="section">
+    <div class="sec-title">
+      <span class="num n open">④</span>
+      <h2>未决问题</h2>
+      <span class="note">下次讨论从这里续</span>
+    </div>
+    <div class="open">
+      <div class="oq"><b>本地执行治理保底</b> — 每次调用回传一次审计？</div>
+      <div class="oq"><b>公司私有模型是否自建</b> — 涉密卖点 vs 成本最高</div>
+      <div class="oq"><b>混轨体验</b> — 云端/本地两种模式，IDE 复杂度谁扛？</div>
+      <div class="oq"><b>保密区粒度</b> — 按项目 / workspace / 单条资产？</div>
+      <div class="oq"><b>授权层级</b> — 租户级专家集 vs 项目级矩阵？</div>
+      <div class="oq"><b>钱包归属</b> — 订阅买断 vs 按 Issue 记账？</div>
+      <div class="oq"><b>专家自动路由粒度</b> — 全自动 vs 建议式？</div>
+      <div class="oq"><b>项目 key 共享</b> — 托管 vs 手动配置？</div>
+      <div class="oq"><b>分轨判定</b> — 九场景 + 六问是否够用？</div>
+      <div class="oq"><b>检索片段水印</b> — 防截图 / 复制外传？</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span><b>文档源</b> docs/discussions/fusion-00x-*.md · docs/reference/fusion-001-systems-overview.md</span>
+    <span><b>状态</b> 实线=已实现；虚线=讨论中非决策</span>
+    <span><b>本图</b> docs/assets/fusion-all-models-overview.html</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -9,7 +9,7 @@ audience: multica-main maintainers / agents
 # Multica × Portal 对接指南
 
 > **本文写给 Multica 仓**（`multica-main`）的人与 Agent。  
-> 权威契约在 [portal-001](../tech-spec/portal-001-unified-entry.md)；本地 Portal 实现在 `tsbuddy/portal/`。  
+> 权威契约在 [portal-001](../tech-spec/portal-001-unified-entry.md)；本地 Portal 实现在 `TsCoder/portal/`。  
 > **可复制**：需要落档到 Multica 仓时，把本文件拷到例如 `docs/integrations/portal-sso.md`，并改相对链接即可。本工作区规则默认不直接改 `multica-main`。
 
 ## 一句话
@@ -94,10 +94,10 @@ POST /auth/portal
 
 | 进程 | 默认地址 | 谁起 |
 |------|----------|------|
-| Portal BFF | `:3100` | `tsbuddy/portal` → `npm start` |
+| Portal BFF | `:3100` | `TsCoder/portal` → `npm start` |
 | Multica API | `:8080` | Multica `server` |
 | Multica Web | `:3000` | Multica `apps/web` → `pnpm dev` |
-| Portal Desktop | Electron 单窗 | `tsbuddy/portal` → `npm run desktop` |
+| Portal Desktop | Electron 单窗 | `TsCoder/portal` → `npm run desktop` |
 
 Portal `.env` 对应项：
 
@@ -201,5 +201,5 @@ Portal **不** fork Multica Electron 主进程。当前嵌入方式（实现见 
 | [portal-01 Plan](../plans/portal-01-sso-ticket-exchange.md) | 分期与仓库分工 |
 | [portal-002 壳层 UI](../prd/portal-002-shell-ui.md) | 单窗顶栏交互 |
 | [飞书 redirect URI](./portal-001-feishu-redirect-uris.md) | 飞书后台登记 |
-| `tsbuddy/portal/README.md` | 本地怎么起 Portal |
-| `tsbuddy/portal` → `npm run check:multica` | API 换票冒烟 |
+| `TsCoder/portal/README.md` | 本地怎么起 Portal |
+| `TsCoder/portal` → `npm run check:multica` | API 换票冒烟 |

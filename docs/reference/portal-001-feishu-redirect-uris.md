@@ -69,7 +69,7 @@ Portal 登录成功后，用户点「进入 xxx」，浏览器（或桌面）走
 | P2 | 进入 Multica Desktop（若已安装） | `multica://auth/sso?code={code}&return_url=…` | 同左（本机协议） |
 | P3 | 进入 BspBuddy Desktop | `bspbuddy://auth/sso?code={code}&return_url=…` | 同左 |
 | P4 | 进入 BspBuddy Web（若以后有） | `https://buddy.example.com/auth/sso?code=…` | 待定 |
-| P5 | kilocode（IDE）飞书授权回传 | `vscode://tsbuddy.tsbuddy-code/multica/auth?code=…&state=…` | 同左（VS Code URI handler） |
+| P5 | kilocode（IDE）飞书授权回传 | `vscode://tscoder.tscoder-code/multica/auth?code=…&state=…` | 同左（VS Code URI handler） |
 
 产品页拿到 `code` 后，调自己的后端：
 
