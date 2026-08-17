@@ -1,0 +1,7 @@
+# BuildKit registry mirror config for cross-arch builds
+# Docker Hub (registry-1.docker.io) is not reachable directly from this network;
+# route docker.io pulls through the DaoCloud accelerator instead.
+debug = false
+
+[registry."docker.io"]
+  mirrors = ["https://docker.m.daocloud.io"]

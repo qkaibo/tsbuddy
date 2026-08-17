@@ -10,6 +10,7 @@ dist/
 build/
 .next/
 out/
+scripts/deploy/out/          # 部署导出的镜像 tar
 *.tsbuildinfo
 website/tsbuddy-website-*.zip
 

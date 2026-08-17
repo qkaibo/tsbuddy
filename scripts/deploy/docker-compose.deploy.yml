@@ -1,0 +1,76 @@
+# TsBuddy 后端部署 compose — 目标: Mac mini (arm64)
+# 仅部署后端: Multica (Go API + PostgreSQL) 与 BspBuddy (FastAPI)
+#
+# 用法:
+#   docker compose -f docker-compose.deploy.yml up -d
+#
+# 环境变量来源:
+#   - .env.multica  (Multica 后端配置, 见下方示例)
+#   - .env.bspbuddy (BspBuddy 后端配置)
+#
+# 端口:
+#   - Multica  API : 8080  (宿主 0.0.0.0:8080 → 容器 8080)
+#   - BspBuddy API : 52020 (宿主 0.0.0.0:52020 → 容器 52020)
+name: tsbuddy-backend
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: tsbuddy-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-multica}
+      POSTGRES_USER: ${POSTGRES_USER:-multica}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请设置 POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-multica} -d ${POSTGRES_DB:-multica}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  multica-backend:
+    image: multica-backend:arm64
+    container_name: tsbuddy-multica
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env.multica
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-multica}:${POSTGRES_PASSWORD:?请设置 POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-multica}?sslmode=disable
+      PORT: "8080"
+    volumes:
+      - multica_uploads:/app/data/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  bspbuddy-backend:
+    image: bspbuddy-backend:arm64
+    container_name: tsbuddy-bspbuddy
+    ports:
+      - "52020:52020"
+    env_file:
+      - .env.bspbuddy
+    volumes:
+      - bspbuddy_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:52020/api/health', timeout=3).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  pgdata:
+  multica_uploads:
+  bspbuddy_data:
