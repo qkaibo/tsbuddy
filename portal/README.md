@@ -1,4 +1,4 @@
-# tsbuddy-portal · 本地自包含实现
+# tscoder-portal · 本地自包含实现
 
 `portal-001`（统一入口）P1 的**本地自包含版**：一套能跑起来的 Portal，走通
 「飞书登录 → 一次性 `portal_code` 静默换票 → 分别进入 Multica / BspBuddy」。
@@ -22,6 +22,9 @@ PORTAL_INTROSPECT_URL=http://127.0.0.1:3100/api/portal/codes/introspect
 # 仅服务端种子组织 ID（本地单租户）。正式环境用飞书企业→租户映射。
 # 禁止 IDE / 客户端把该值写死为产品默认。契约：docs/tech-spec/auth-001-tenant-binding.md
 PORTAL_DEFAULT_TENANT_ID=tenant_demo
+# 飞书企业 → 租户映射（P1）。演示：alice/org_acme→tenant_demo，bob/org_beta→tenant_beta
+# FEISHU_ORG_TO_TENANT_JSON={"org_acme":"tenant_demo","org_beta":"tenant_beta"}
+# BspBuddy 侧亦可配 PORTAL_ORG_TENANT_MAP_JSON（DB binding 优先）
 ```
 
 **Desktop 单窗嵌入（推荐）**：

@@ -1,31 +1,40 @@
 // Multica / BspBuddy 的本地 mock 身份与账户数据。
 // 对应真实仓库里 `findOrCreateUser` / `User + 默认 tenant` 的「按 union_id 映射/建户」逻辑。
 
+import { enrichIdentity, resolveBspbuddyTenantId, tenantDisplayName } from './orgTenantMap.js';
+
 export const DEMO_USERS = [
   {
     id: 'alice',
     name: '陈晓露',
     union_id: 'on_6f3c9a1e2b4d5870a9c2e1f4b6d8a3c5',
     open_id: 'ou_4e2b8a6c0f1d3e5b7a9c2d4e6f8a0b1c',
-    email: 'chen.xiaolu@example.com',
+    email: 'chen.xiaolu@acme.example.com',
+    // auth-001 P1: two orgs → two tenants
+    org_id: 'org_acme',
+    tenant_key: 'org_acme',
   },
   {
     id: 'bob',
     name: '张明远',
     union_id: 'on_8a1c3e5b7d9f0a2c4e6b8d0a2c4e6b8d',
     open_id: 'ou_1c3e5b7d9f0a2c4e6b8d0a2c4e6b8d0',
-    email: 'zhang.mingyuan@example.com',
+    email: 'zhang.mingyuan@beta.example.com',
+    org_id: 'org_beta',
+    tenant_key: 'org_beta',
   },
 ];
 
 export function identityFromDemo(user) {
-  return {
+  return enrichIdentity({
     union_id: user.union_id,
     open_id: user.open_id,
     name: user.name,
     email: user.email,
+    org_id: user.org_id || '',
+    tenant_key: user.tenant_key || user.org_id || '',
     source: 'feishu (mock)',
-  };
+  });
 }
 
 export const PRODUCTS = {
@@ -67,9 +76,17 @@ export function productAccount(store, product, identity) {
       },
       ...(product.id === 'multica'
         ? { workspace: { id: 'ws-demo-01', name: '演示工作区（外发项目）' } }
-        : { tenant: { id: 'tnt-demo-01', name: '演示租户（客户 A）', roles: ['admin'] } }),
+        : { tenant: { id: '', name: '', roles: ['admin'] } }),
     };
-    store.set(key, acct, 30 * 24 * 3600_000);
   }
+  if (product.id === 'bspbuddy') {
+    const tenantId = resolveBspbuddyTenantId(identity);
+    acct.tenant = {
+      id: tenantId,
+      name: tenantDisplayName(tenantId),
+      roles: acct.tenant?.roles || ['admin'],
+    };
+  }
+  store.set(key, acct, 30 * 24 * 3600_000);
   return acct;
 }

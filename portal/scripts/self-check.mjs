@@ -1,4 +1,4 @@
-// tsbuddy-portal 自检：真实走一遍「飞书登录 → 签发 code → 进 Multica/BspBuddy」主链路。
+// TsCoder-portal 自检：真实走一遍「飞书登录 → 签发 code → 进 Multica/BspBuddy」主链路。
 // 用法：先启动 `npm start`，再 `npm run self-check`（或 `node scripts/self-check.mjs`）。
 // 退出码 0 = 全部通过；1 = 有失败。
 
@@ -35,7 +35,7 @@ const ok = (cond, msg) => {
 };
 
 async function main() {
-  console.log(`tsbuddy-portal 自检  →  ${BASE}\n`);
+  console.log(`TsCoder-portal 自检  →  ${BASE}\n`);
 
   // 1. 健康与初始状态
   console.log('① 服务与初始状态');

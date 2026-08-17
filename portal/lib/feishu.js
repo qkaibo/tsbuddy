@@ -61,6 +61,10 @@ export function makeFeishu(config, store) {
         name: d.name || '',
         email: (d.email || '').toLowerCase(),
         avatar: d.avatar_url || '',
+        // Feishu tenant_key = enterprise id when present; used for org→tenant map
+        tenant_key: d.tenant_key || d.tenant_id || '',
+        org_id: d.tenant_key || d.tenant_id || '',
+        enterprise_id: d.tenant_key || d.tenant_id || '',
         source: 'feishu',
       };
     }

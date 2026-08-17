@@ -6,6 +6,7 @@ import { config } from './lib/config.js';
 import { createStore } from './lib/store.js';
 import { makeFeishu } from './lib/feishu.js';
 import { DEMO_USERS, PRODUCTS, productAccount } from './lib/mockProducts.js';
+import { enrichIdentity } from './lib/orgTenantMap.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -24,9 +25,9 @@ const escapeHtml = (s) =>
 
 // Native 客户端（IDE 插件）飞书授权白名单。
 // 1) 本机回环 http://127.0.0.1|localhost:<port>/multica/auth（推荐，跨 IDE 可靠）
-// 2) 自定义协议 *://tsbuddy.tsbuddy-code/…（legacy）
+// 2) 自定义协议 *://tscoder.tscoder-code/…（legacy）
 // 契约见 docs/tech-spec/portal-002-native-client-auth.md。
-const NATIVE_REDIRECT_AUTHORITY = 'tsbuddy.tsbuddy-code';
+const NATIVE_REDIRECT_AUTHORITY = 'tscoder.tscoder-code';
 const NATIVE_BLOCKED_SCHEMES = new Set([
   'file',
   'data',
@@ -46,7 +47,7 @@ function isLoopbackRedirect(u) {
 }
 
 function nativeClientAllowedRedirect(clientId, redirectUri) {
-  if (clientId !== 'tsbuddy-ide' || typeof redirectUri !== 'string') return false;
+  if (clientId !== 'TsCoder-ide' || typeof redirectUri !== 'string') return false;
   let u;
   try {
     u = new URL(redirectUri);
@@ -64,7 +65,7 @@ function nativeClientAllowedRedirect(clientId, redirectUri) {
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
-    name: 'tsbuddy-portal',
+    name: 'tscoder-portal',
     feishuMode: config.feishu.mode,
     bspbuddyMode: config.bspbuddy.mode,
     bspbuddyLaunch: config.bspbuddy.launch,
@@ -185,7 +186,7 @@ app.get('/auth/feishu/callback', async (req, res) => {
     return res.status(400).send('<h1>缺少授权码 code</h1><a href="/auth/feishu">重新登录</a>');
   }
   try {
-    const identity = await feishu.resolveIdentity(code);
+    const identity = enrichIdentity(await feishu.resolveIdentity(code));
 
     // Native 客户端（IDE）：签 Multica + BspBuddy 两份 portal_code，一次飞书打通任务与专家
     if (authEntry.native) {
@@ -239,7 +240,11 @@ app.post('/api/portal/codes', (req, res) => {
   }
   const code = crypto.randomBytes(24).toString('base64url');
   const returnUrl = typeof return_url === 'string' && return_url ? return_url : '/';
-  store.set(`code:${code}`, { target, identity: s.identity, returnUrl }, config.codeTtlMs);
+  store.set(
+    `code:${code}`,
+    { target, identity: enrichIdentity(s.identity), returnUrl },
+    config.codeTtlMs,
+  );
 
   let ssoBase = config.baseUrl;
   let ssoPath = PRODUCTS[target].ssoPath;
@@ -377,7 +382,9 @@ app.post('/mock/:product/exchange', (req, res) => {
   res.json({
     token,
     user: acct.user,
-    ...(p.id === 'multica' ? { workspace: acct.workspace } : { tenant: acct.tenant }),
+    ...(p.id === 'multica'
+      ? { workspace: acct.workspace }
+      : { tenant: acct.tenant, tenant_id: acct.tenant?.id }),
     expires_in: Math.floor(SESSION_TTL_MS / 1000),
     return_url: entry.returnUrl || '/',
   });
@@ -394,7 +401,7 @@ app.post('/mock/:product/logout', (req, res) => {
 app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
 
 app.listen(config.port, () => {
-  console.log(`tsbuddy-portal → ${config.baseUrl}  (feishuMode=${config.feishu.mode})`);
+  console.log(`tscoder-portal → ${config.baseUrl}  (feishuMode=${config.feishu.mode})`);
   console.log(`  入口页      ${config.baseUrl}/`);
   console.log(`  登录        ${config.baseUrl}/auth/feishu`);
   console.log(`  Native 授权 ${config.baseUrl}/auth/feishu/authorize?client_id=…&redirect_uri=…&state=…`);
