@@ -16,12 +16,70 @@
     "check:multica": "node scripts/multica-real-check.mjs",
     "desktop": "electron .",
     "desktop:check": "node scripts/desktop-check.mjs",
-    "desktop:smoke": "node scripts/desktop-check.mjs --smoke"
+    "desktop:smoke": "node scripts/desktop-check.mjs --smoke",
+    "build:backend": "powershell -ExecutionPolicy Bypass -File scripts/build-backend.ps1",
+    "build:bspbuddy": "bash scripts/build-bspbuddy.sh",
+    "build:resources": "powershell -ExecutionPolicy Bypass -File scripts/build-resources.ps1",
+    "pack": "electron-builder --win --x64 -c.directories.output=dist-out -c.electronDist=.build-electron",
+    "pack:dir": "electron-builder --win --x64 --dir -c.directories.output=dist-out -c.electronDist=.build-electron"
   },
   "dependencies": {
     "express": "^4.21.2"
   },
   "devDependencies": {
-    "electron": "^34.5.8"
+    "electron": "^34.5.8",
+    "electron-builder": "^26.15.3"
+  },
+  "allowScripts": {
+    "electron@34.5.8": true
+  },
+  "build": {
+    "appId": "com.tscoder.portal",
+    "productName": "TsCoder Portal",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**",
+      "server.js",
+      "lib/**",
+      "public/**",
+      "node_modules/**"
+    ],
+    "asar": false,
+    "extraResources": [
+      {
+        "from": "resources/bspbuddy",
+        "to": "bspbuddy"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "TsCoder-Portal-${version}-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TsCoder Portal"
+    },
+    "protocols": [
+      {
+        "name": "multica-portal",
+        "schemes": [
+          "multica-portal",
+          "multica"
+        ]
+      }
+    ]
   }
 }

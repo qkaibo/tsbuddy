@@ -13,6 +13,12 @@ out/
 scripts/deploy/out/          # 部署导出的镜像 tar
 *.tsbuildinfo
 website/tsbuddy-website-*.zip
+portal/release/
+portal/dist-out/
+portal/build-output/
+portal/.build-electron/
+# 桌面打包资源（embeddable Python + 依赖，体积大，按 docs/reference/pack-001 重新组装）
+portal/resources/
 
 # 环境变量（含密钥）
 .env

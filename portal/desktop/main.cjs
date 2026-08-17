@@ -17,9 +17,27 @@ const PRELOAD = path.join(__dirname, 'preload.cjs');
 const BASE_URL = (process.env.PORTAL_BASE_URL || 'http://localhost:3100').replace(/\/?$/, '');
 const SMOKE = process.env.PORTAL_DESKTOP_SMOKE === '1';
 const TITLEBAR_HEIGHT = 36;
-const BSPBUDDY_ROOT = path.resolve(
-  process.env.BSPBUDDY_ROOT || path.join(PORTAL_ROOT, '..', '..', 'BspBuddy'),
-);
+const IS_PACKAGED = () => Boolean(app?.isPackaged);
+
+// 打包后（asar:false）app 落在 resources/app/，server.js 与 node_modules 同目录可直接运行。
+//   - bspbuddy/   BspBuddy out/ + backend exe（extraResources）
+// 开发态维持原路径（portal/ 源码 + 外层 BspBuddy 仓）。
+function resolveBundledRoot() {
+  if (IS_PACKAGED()) {
+    const resources = process.resourcesPath || '';
+    return {
+      portalServer: PORTAL_ROOT,
+      bspbuddy: path.join(resources, 'bspbuddy'),
+    };
+  }
+  return {
+    portalServer: PORTAL_ROOT,
+    bspbuddy: path.resolve(process.env.BSPBUDDY_ROOT || path.join(PORTAL_ROOT, '..', '..', 'BspBuddy')),
+  };
+}
+const BUNDLED = resolveBundledRoot();
+const PORTAL_SERVER_ROOT = BUNDLED.portalServer;
+const BSPBUDDY_ROOT = BUNDLED.bspbuddy;
 let MULTICA_BASE_URL = (process.env.MULTICA_BASE_URL || 'http://127.0.0.1:8080').replace(/\/+$/, '');
 let MULTICA_WEB_URL = (process.env.MULTICA_WEB_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 
@@ -86,11 +104,25 @@ async function fetchOk(url) {
 async function ensureServer() {
   if (await fetchOk(`${BASE_URL}/api/health`)) return;
 
-  serverProc = spawn('node', ['server.js'], {
-    cwd: PORTAL_ROOT,
-    env: { ...process.env, PORTAL_BASE_URL: BASE_URL },
+  const serverEntry = path.join(PORTAL_SERVER_ROOT, 'server.js');
+  if (!fs.existsSync(serverEntry)) {
+    throw new Error(`Portal 后端入口不存在：${serverEntry}`);
+  }
+
+  // 打包后本机没有 `node` 命令：用 Electron 二进制以 Node 模式运行 server.js。
+  // 开发态直接 spawn `node`，保持原有行为。
+  const useSelfNode = IS_PACKAGED();
+  const nodeBin = useSelfNode ? process.execPath : 'node';
+  const env = {
+    ...process.env,
+    PORTAL_BASE_URL: BASE_URL,
+    ...(useSelfNode ? { ELECTRON_RUN_AS_NODE: '1' } : {}),
+  };
+  serverProc = spawn(nodeBin, [serverEntry], {
+    cwd: PORTAL_SERVER_ROOT,
+    env,
     stdio: ['ignore', 'pipe', 'pipe'],
-    shell: process.platform === 'win32',
+    shell: process.platform === 'win32' && !useSelfNode,
   });
   weStartedServer = true;
   serverProc.stdout?.on('data', (buf) => process.stdout.write(`[portal-server] ${buf}`));
@@ -175,6 +207,13 @@ async function loadBspbuddyEmbed() {
   }
 
   process.env.BSPBUDDY_BACKEND_DIR = path.join(BSPBUDDY_ROOT, 'backend');
+  // 打包分发：用内置 embeddable Python 直接跑源码（PyInstaller 产物会被部分杀软拦截，
+  // 官方签名 embeddable Python 则安全）。main.cjs 侧不设 BSPBUDDY_BACKEND_EXE，
+  // 由 fastapi-bridge 检测到 bundled runtime 后自动选择启动方式。
+  const runtimePy = path.join(BSPBUDDY_ROOT, 'backend', 'runtime', 'python.exe');
+  if (IS_PACKAGED() && fs.existsSync(runtimePy)) {
+    process.env.BSPBUDDY_BACKEND_PY = runtimePy;
+  }
   if (!process.env.BSPBUDDY_RENDERER_URL && !process.env.ELECTRON_RENDERER_URL) {
     // 优先用已构建的 renderer；dev 可设 BSPBUDDY_RENDERER_URL=http://localhost:5173
     // loadFile 路径由 embed 内部处理
