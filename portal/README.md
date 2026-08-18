@@ -1,4 +1,4 @@
-# tscoder-portal · 本地自包含实现
+# tsbuddy-portal · 本地自包含实现
 
 `portal-001`（统一入口）P1 的**本地自包含版**：一套能跑起来的 Portal，走通
 「飞书登录 → 一次性 `portal_code` 静默换票 → 分别进入 Multica / BspBuddy」。

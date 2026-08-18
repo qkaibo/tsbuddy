@@ -65,7 +65,7 @@ function nativeClientAllowedRedirect(clientId, redirectUri) {
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
-    name: 'tscoder-portal',
+    name: 'tsbuddy-portal',
     feishuMode: config.feishu.mode,
     bspbuddyMode: config.bspbuddy.mode,
     bspbuddyLaunch: config.bspbuddy.launch,
@@ -401,7 +401,7 @@ app.post('/mock/:product/logout', (req, res) => {
 app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
 
 app.listen(config.port, () => {
-  console.log(`tscoder-portal → ${config.baseUrl}  (feishuMode=${config.feishu.mode})`);
+  console.log(`tsbuddy-portal → ${config.baseUrl}  (feishuMode=${config.feishu.mode})`);
   console.log(`  入口页      ${config.baseUrl}/`);
   console.log(`  登录        ${config.baseUrl}/auth/feishu`);
   console.log(`  Native 授权 ${config.baseUrl}/auth/feishu/authorize?client_id=…&redirect_uri=…&state=…`);

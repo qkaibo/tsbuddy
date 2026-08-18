@@ -8,7 +8,7 @@ as_of: 2026-08-17
 
 # Portal 桌面端打包手册 — Windows（NSIS + 内置 BspBuddy）
 
-> 目标产物：**TsCoder-Portal-{version}-setup.exe**（NSIS 安装包），Windows x64。
+> 目标产物：**TsBuddy-{version}-setup.exe**（NSIS 安装包），Windows x64。
 > 内置内容：Portal Electron 壳 + Portal server（Node）+ **BspBuddy embed（out/main/embed.js）+ BspBuddy FastAPI 后端（embeddable Python）**。
 > 目标机器**零依赖**：不需要安装 Node / Python / 外部服务。
 
@@ -17,9 +17,9 @@ as_of: 2026-08-17
 ## 产物拓扑
 
 ```
-TsCoder-Portal-{version}-setup.exe
+TsBuddy-{version}-setup.exe
 └── 安装后
-    ├── TsCoder Portal.exe                     Electron 主程序（main.cjs）
+    ├── TsBuddy.exe                           Electron 主程序（main.cjs）
     └── resources/
         ├── app/                               asar:false，server.js + lib + public + node_modules
         │   └── server.js                      Portal 后端（ELECTRON_RUN_AS_NODE 启动）
@@ -34,16 +34,20 @@ TsCoder-Portal-{version}-setup.exe
 
 ## 为什么用 embeddable Python 而非 PyInstaller
 
-本机装的是 **YunShu（云枢/360 系）杀毒**，它会对「本机新生成的未签名 PE」（PyInstaller 的 bootloader exe，无论 onefile/onedir、无论扩展名）做延迟删除（WinError 225），导致打包产物无法分发。
+本机装的是 **YunShu（云枢/360 系）杀毒**，它会对「本机新生成的 PyInstaller 产物」做延迟删除（WinError 225），导致打包产物无法分发。2026-08 实测的完整证据链：
 
 | 方案 | 结果 | 结论 |
 |------|------|------|
 | PyInstaller onefile `.exe` | 构建成功，约 1 分钟内被 YunShu 删除 | ❌ 不可用 |
 | PyInstaller onefile 改名 `.bin` | 能启动，但几分钟后仍被删 | ❌ 不可靠 |
-| PyInstaller onedir | exe + `_internal` 内 PE 全部被删 | ❌ 不可用 |
+| PyInstaller onedir | `dist` 的 exe 在构建过程中即被删（COLLECT 报 non-existent resource），仅 `_internal/` 的 pyd/dll 存活 | ❌ 不可用 |
+| PyInstaller + patch 跳过 header fixups | 构建 10s 完成、产物存活时间延长到 ~40s，但**任何后续签名仍被 WinError 225 拦截**，最终仍被删 | ❌ 不可用 |
+| PyInstaller bootloader + 自签名后单独复制 | 纯 bootloader 副本（未 append 归档）可存活 45s+ | 佐证下方机制结论 |
 | **Python embeddable + 源码** | **官方签名 python.exe / pip 的 pyd 全部存活，启动通过** | ✅ 采用 |
 
-关键差异：YunShu 信任 **Authenticode 签名**的官方 Python 可执行文件，不信任本机未签名生成的 PE。
+**机制结论（实测验证）**：YunShu 拦的不是「未签名 PE」（签名后的纯 bootloader 副本可存活），而是 **「bootloader + 内嵌 Python 归档（PYZ/PKG）」的组合特征**——PyInstaller 无论 onefile/onedir 都会把 Python 字节码 archive append 进 exe，文件一出现即被实时标记锁定，签名在构建完成前已无法写入。
+
+关键差异：YunShu 信任 **Authenticode 签名**的官方 Python 可执行文件，不信任本机生成的 PyInstaller 组合产物。Windows Sandbox 不可用（本机为 Windows 11 家庭版），WSL 无 Wine/交叉编译支持，故 embeddable 是本机唯一可行的自包含方案。
 
 ## 前置条件
 
@@ -132,19 +136,32 @@ tar -xf "%LOCALAPPDATA%\electron\Cache\*\electron-v34.5.8-win32-x64.zip" -C .bui
 
 # 打 NSIS 安装包（electronDist 指向预解压目录，输出到 dist-out 避开被锁的 release）
 npx electron-builder --win --x64 -c.directories.output=dist-out -c.electronDist=.build-electron
-# 产物：dist-out\TsCoder-Portal-0.1.0-setup.exe
+# 产物：dist-out\TsBuddy-0.1.0-setup.exe
 ```
 
 > `electronDist` 方案下 electron-builder 会自动对内置所有 exe（python.exe、pip.exe、uvicorn.exe 等）执行 signtool 签名，进一步增强目标机器杀软信任。
+
+### 6b. 便携版（zip，免安装直接运行）
+
+`electron-builder --dir` 已产出 `dist-out\win-unpacked\`（含全部内置资源），双击 `TsBuddy.exe` 即可运行，无需安装。分发时打成 zip：
+
+```powershell
+cd dist-out
+# 用 tar（共享读方式，可绕过被杀软临时只读锁定的 default_app.asar）
+tar -a -c -f TsBuddy-0.1.0-portable-win-x64.zip win-unpacked
+# 产物：dist-out\TsBuddy-0.1.0-portable-win-x64.zip（约 175MB）
+```
+
+> 注意：`Compress-Archive` 会因 `default_app.asar` 被只读锁定而失败（报 PermissionDenied），需改用 `tar`。打包前先删除 `win-unpacked` 下的运行时残留（`*.log`、`skill_agent_loop.db*`、`deps-install.log` 等）。
 
 ### 7. 冒烟测试
 
 ```powershell
 cd dist-out\win-unpacked
 set PORTAL_DESKTOP_SMOKE=1
-"TsCoder Portal.exe"
+"TsBuddy.exe"
 # 预期日志（smoke 自动遍历三 surface 后退出，exit 0）：
-#   [portal-server] tscoder-portal → http://localhost:3100
+#   [portal-server] tsbuddy-portal → http://localhost:3100
 #   [FastAPI] Uvicorn running on http://127.0.0.1:52020
 #   [FastAPI] GET /api/health 200 OK
 #   [FastAPIBridge] Auto-login successful
@@ -164,6 +181,6 @@ set PORTAL_DESKTOP_SMOKE=1
 ## 已知边界
 
 - **`asar: false`**：server.js 需要直接落盘供 Node 模式运行。若改回 asar，需配套 asarUnpack。
-- **体积**：安装包约 134MB（embeddable Python + 全部 Python 依赖占大头）。若需瘦身，可从 site-packages 移除未用包（需逐项验证）。
+- **体积**：NSIS 安装包约 134MB；便携版 zip 约 175MB（解压后 `win-unpacked` 约 452MB）。大头是 embeddable Python + 全部 Python 依赖。若需瘦身，可从 site-packages 移除未用包（需逐项验证）。
 - **YunShu/杀软干扰**：electron-builder 的 `.tmp → rename` 会被锁定；本机必须用 `electronDist` + 新输出目录方案。目标机器若无此类杀软，标准 `npx electron-builder --win --x64` 即可。
 - **general skill runtime venv**：embeddable 缺 `venv`/`ensurepip` 完整实现，已补 `Lib/venv`；首次使用 general skill 时自动创建 venv 依赖网络（pip）。若需完全离线，需预置 runtime venv。
