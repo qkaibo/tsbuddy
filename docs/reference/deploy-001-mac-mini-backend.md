@@ -11,6 +11,9 @@ as_of: 2026-08-18
 > 目标机器：**Apple Mac mini**，IP `10.2.130.9`，用户 `qkaibo`。
 > 部署内容：**Portal BFF（Node）+ Multica 后端（Go）+ Multica Web（Next.js）+ PostgreSQL + BspBuddy 后端（FastAPI）**，全部 Docker 化。
 > 本文档配套脚本在 `scripts/deploy/`，可直接跑；也可按步骤手工操作。
+>
+> **本文是操作手册（怎么跑）；「为什么这么部署、各部件怎么连」见
+> [部署机制规格 deploy-002](../tech-spec/deploy-002-deployment-mechanism.md)。**
 
 相关：[平台仓库架构](../tech-spec/platform-001-repository-architecture.md) · [Multica × Portal 对接指南](./portal-001-multica-integration.md)
 

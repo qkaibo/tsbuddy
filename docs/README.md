@@ -37,6 +37,7 @@
 | portal-001 | [统一入口（登录一次，分别进入 Multica/BspBuddy）](./tech-spec/portal-001-unified-entry.md) | portal-01 · portal-001-feishu-redirect-uris · portal-002 · **portal-001-multica-integration** |
 | portal-002 | [统一入口扩展 — Native 客户端（kilocode IDE）飞书授权](./tech-spec/portal-002-native-client-auth.md) | portal-001 · portal-01 · portal-001-feishu-redirect-uris |
 | auth-001 | [租户绑定与换票契约 — Portal/BspBuddy](./tech-spec/auth-001-tenant-binding.md) | 与 kilocode `auth-001` 同源；换票必含 tenant |
+| deploy-002 | [部署机制规格 — TsBuddy 全链路](./tech-spec/deploy-002-deployment-mechanism.md) | 构建/搬运/编排/共享 BFF/桌面端自适应 机制层 |
 
 ## Reference
 
