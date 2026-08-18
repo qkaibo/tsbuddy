@@ -15,10 +15,30 @@ scripts/deploy/out/          # 部署导出的镜像 tar
 website/tsbuddy-website-*.zip
 portal/release/
 portal/dist-out/
+portal/dist-out2/
+portal/dist-out3/
+portal/dist-out4/
+portal/dist-out5/
+portal/dist-out6/
+portal/dist-out7/
+portal/dist-out*/
 portal/build-output/
+portal/deploy-stage/
 portal/.build-electron/
 # 桌面打包资源（embeddable Python + 依赖，体积大，按 docs/reference/pack-001 重新组装）
 portal/resources/
+# 调试/运行遗留临时文件
+portal/check-fw.ps1
+portal/check-run.ps1
+portal/run-proc.txt
+portal/run-proc2.txt
+portal/stop-portal.txt
+portal/deploy-stage-build.txt
+portal/test-cloud-portal.ps1
+portal/test-portal-code.ps1
+portal/test-portal-ui.ps1
+portal/win-ip.txt
+portal/dist-out4/*.log
 
 # 环境变量（含密钥）
 .env
