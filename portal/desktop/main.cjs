@@ -14,7 +14,7 @@ const { setTimeout: sleep } = require('node:timers/promises');
 
 const PORTAL_ROOT = path.resolve(__dirname, '..');
 const PRELOAD = path.join(__dirname, 'preload.cjs');
-const BASE_URL = (process.env.PORTAL_BASE_URL || 'http://localhost:3100').replace(/\/?$/, '');
+let BASE_URL = (process.env.PORTAL_BASE_URL || 'http://localhost:3100').replace(/\/?$/, '');
 const SMOKE = process.env.PORTAL_DESKTOP_SMOKE === '1';
 const TITLEBAR_HEIGHT = 36;
 const IS_PACKAGED = () => Boolean(app?.isPackaged);
@@ -101,6 +101,55 @@ async function fetchOk(url) {
   }
 }
 
+/**
+ * 解析 .env 文本（与 lib/config.js 同款极简解析）。
+ */
+function parseDotEnv(text) {
+  const vars = {};
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+    if (m) vars[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+  return vars;
+}
+
+/**
+ * 打包产物没有 portal/.env（密钥不进包）。启动 server 前从可配置位置
+ * 读取 .env 并注入子进程环境变量：
+ *   1) exe 同级目录（win-unpacked/.env，分发后用户可自行放置）
+ *   2) 应用根目录（resources/app/.env）
+ * 已存在的环境变量优先（与 lib/config.js 语义一致，不覆盖）。
+ */
+function loadExternalEnv() {
+  const candidates = [];
+  try {
+    candidates.push(path.join(path.dirname(process.execPath), '.env'));
+  } catch {
+    /* ignore */
+  }
+  candidates.push(path.join(PORTAL_ROOT, '.env'));
+  const merged = {};
+  for (const file of candidates) {
+    if (!fs.existsSync(file)) continue;
+    try {
+      const parsed = parseDotEnv(fs.readFileSync(file, 'utf8'));
+      for (const [k, v] of Object.entries(parsed)) {
+        if (!(k in merged)) merged[k] = v;
+      }
+    } catch (e) {
+      console.warn(`[portal-desktop] 读取 ${file} 失败:`, e.message);
+    }
+  }
+  // 外部 .env 的 PORTAL_BASE_URL 覆盖默认 BASE_URL（本地 / 云端共享可切换）。
+  // 不改 process.env：避免把外部文件里可能带密钥的变量全局泄漏。
+  if (typeof merged.PORTAL_BASE_URL === 'string' && merged.PORTAL_BASE_URL) {
+    BASE_URL = merged.PORTAL_BASE_URL.replace(/\/?$/, '');
+  }
+  return merged;
+}
+
 async function ensureServer() {
   if (await fetchOk(`${BASE_URL}/api/health`)) return;
 
@@ -113,8 +162,10 @@ async function ensureServer() {
   // 开发态直接 spawn `node`，保持原有行为。
   const useSelfNode = IS_PACKAGED();
   const nodeBin = useSelfNode ? process.execPath : 'node';
+  const external = loadExternalEnv();
   const env = {
     ...process.env,
+    ...external,
     PORTAL_BASE_URL: BASE_URL,
     ...(useSelfNode ? { ELECTRON_RUN_AS_NODE: '1' } : {}),
   };
@@ -207,6 +258,11 @@ async function loadBspbuddyEmbed() {
   }
 
   process.env.BSPBUDDY_BACKEND_DIR = path.join(BSPBUDDY_ROOT, 'backend');
+  // BspBuddy 后端验 code 的回调地址跟随 Portal 实际地址（本地 or 云端共享），
+  // 用户显式设置时优先保留。
+  if (!process.env.PORTAL_INTROSPECT_URL) {
+    process.env.PORTAL_INTROSPECT_URL = `${BASE_URL}/api/portal/codes/introspect`;
+  }
   // 打包分发：用内置 embeddable Python 直接跑源码（PyInstaller 产物会被部分杀软拦截，
   // 官方签名 embeddable Python 则安全）。main.cjs 侧不设 BSPBUDDY_BACKEND_EXE，
   // 由 fastapi-bridge 检测到 bundled runtime 后自动选择启动方式。
@@ -873,6 +929,8 @@ app.whenReady().then(async () => {
   app.setName('Portal');
   buildAppMenu();
   registerIpc();
+  // 先读外部 .env 决定 BASE_URL（本地 / 云端共享），再探活/起 server
+  loadExternalEnv();
   try {
     await ensureServer();
   } catch (e) {
