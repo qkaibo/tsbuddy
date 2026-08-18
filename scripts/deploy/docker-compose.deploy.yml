@@ -1,16 +1,20 @@
 # TsBuddy 后端部署 compose — 目标: Mac mini (arm64)
-# 仅部署后端: Multica (Go API + PostgreSQL) 与 BspBuddy (FastAPI)
+# 部署: Portal BFF + Multica API + Multica Web + PostgreSQL + BspBuddy (FastAPI)
 #
 # 用法:
 #   docker compose -f docker-compose.deploy.yml up -d
 #
-# 环境变量来源:
-#   - .env.multica  (Multica 后端配置, 见下方示例)
-#   - .env.bspbuddy (BspBuddy 后端配置)
-#
 # 端口:
-#   - Multica  API : 8080  (宿主 0.0.0.0:8080 → 容器 8080)
-#   - BspBuddy API : 52020 (宿主 0.0.0.0:52020 → 容器 52020)
+#   - Portal BFF  : 3100
+#   - Multica API : 8080
+#   - Multica Web : 3000
+#   - BspBuddy    : 52020
+#
+# 镜像来源:
+#   - multica-backend / multica-web / bspbuddy-backend 均为 fork 构建（见
+#     build-multica-arm64.sh / build-web-arm64.sh / build-bspbuddy-arm64.sh）。
+#     multica-web 必须用 fork 镜像而非 ghcr.io/multica-ai/multica-web:latest：
+#     官方镜像不含 portal_embed=1 隐藏「下载桌面版」的处理。
 name: tsbuddy-backend
 
 services:
@@ -30,6 +34,23 @@ services:
       timeout: 5s
       retries: 5
 
+  portal-bff:
+    image: node:22-alpine
+    container_name: tsbuddy-portal-bff
+    working_dir: /app
+    command: ["node", "server.js"]
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./portal-bff:/app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
   multica-backend:
     image: multica-backend:arm64
     container_name: tsbuddy-multica
@@ -48,6 +69,26 @@ services:
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  multica-web:
+    image: multica-web:arm64
+    container_name: tsbuddy-multica-web
+    depends_on:
+      - multica-backend
+    ports:
+      - "3000:3000"
+    environment:
+      REMOTE_API_URL: http://multica-backend:8080
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3

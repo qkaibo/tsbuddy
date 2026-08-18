@@ -48,7 +48,7 @@
 | portal-001 | [飞书登录回调地址清单](./reference/portal-001-feishu-redirect-uris.md) | 飞书后台要登记哪些 URL |
 | portal-001 | [**Multica × Portal 对接指南**](./reference/portal-001-multica-integration.md) | 给 Multica **与 Portal**：契约 / 嵌 `/login` 非宣传页 / 待办 |
 | portal-002 | [Portal 壳层设计 Token 与布局常量](./reference/portal-002-design-tokens.md) | 色板 / 间距 / Desktop 顶栏常量 |
-| deploy-001 | [后端部署手册 — Mac mini（Docker Compose）](./reference/deploy-001-mac-mini-backend.md) | Multica + BspBuddy 后端 Docker 化部署 |
+| deploy-001 | [后端部署手册 — Mac mini（Docker Compose）](./reference/deploy-001-mac-mini-backend.md) | Portal BFF + Multica(API/Web) + BspBuddy Docker 化部署 |
 | pack-001 | [Portal 桌面端打包 — Windows NSIS（内置 BspBuddy）](./reference/pack-001-portal-desktop-windows.md) | 自包含安装包：Electron + embeddable Python 后端 |
 | — | [database-index-audit](./database-index-audit.md) | 历史索引审计笔记 |
 
