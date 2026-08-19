@@ -10,8 +10,8 @@
   --copper-bright: #e0a05a;
   --copper-dim: #8a5528;
   --ok: #6f9e7a;
-  --font-display: "Source Serif 4", "Noto Serif SC", Georgia, serif;
-  --font-body: "DM Sans", "Noto Sans SC", system-ui, sans-serif;
+  --font-display: Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
   --max: 1120px;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);

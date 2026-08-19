@@ -6,9 +6,6 @@
   <meta name="theme-color" content="#0b0d12" />
   <meta name="description" content="TsBuddy — 统一入口：一次登录进出四个系统。Multica 项目管理中枢、BspBuddy 专家系统工作台、知识库引擎独立沉淀知识、TsCoder 编码现场执行。协作成工作流，缺一不可。" />
   <title>TsBuddy — 统一入口 · Multica / BspBuddy / TsCoder</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -98,13 +95,15 @@
           </article>
           <article class="product">
             <div class="product-head">
-              <span class="product-tag tag-soon">桌面版即将发布</span>
+              <span class="product-tag tag-ready">可下载</span>
               <span class="product-en">BspBuddy</span>
             </div>
             <h3>专家系统工作台</h3>
             <p>领域专家注册、SOP / Skill / MCP 绑定、规则策略下发。召唤专家、编排任务与对话的治理中枢。</p>
-            <a class="btn btn-ghost product-cta" href="#how">了解机制 →</a>
-            <p class="product-note">Electron 桌面应用 · Windows / macOS</p>
+            <a class="btn btn-primary product-cta" href="./downloads/BspBuddy-0.1.0-setup.exe" download>
+              下载桌面版 · v0.1.0
+            </a>
+            <p class="product-note">Windows · macOS（macOS 安装包待发布）</p>
           </article>
           <article class="product">
             <div class="product-head">
@@ -123,8 +122,8 @@
             </div>
             <h3>编码现场</h3>
             <p>VS Code 扩展：对话生成代码、终端执行、内联补全、Agent 多会话。订阅专家、领取任务、安装技能，同屏完成。</p>
-            <a class="btn btn-primary product-cta" href="./downloads/tsbuddy-code-7.4.20.vsix" download>
-              下载 IDE · v7.4.20
+            <a class="btn btn-primary product-cta" href="./downloads/tscoder-code-7.4.22.vsix" download>
+              下载 IDE · v7.4.22
             </a>
             <p class="product-note">Windows · macOS · Linux（VS Code）</p>
           </article>
@@ -442,33 +441,38 @@
         <div class="section-head">
           <p class="kicker">Download · 下载</p>
           <h2>现在就下载</h2>
-          <p>TsCoder IDE 立即可用；TsBuddy 总入口与 BspBuddy 桌面版安装包构建中，发布后同页更新。</p>
+          <p>TsBuddy 总入口、BspBuddy 桌面版与 TsCoder IDE 均可下载。安装 TsBuddy 即可进出四个系统。</p>
         </div>
         <div class="downloads">
           <article class="dl-card dl-primary">
             <div class="dl-head">
               <span class="dl-name">TsBuddy 总入口</span>
-              <span class="dl-version">即将发布</span>
+              <span class="dl-version">v0.1.4</span>
             </div>
             <p class="dl-desc">一次登录，进出四个系统的桌面客户端。单窗切换 Multica / BspBuddy / TsCoder，会话静默换票不重登。</p>
             <ul class="dl-meta">
-              <li>Windows · macOS</li>
+              <li>Windows（<code>.exe</code>）</li>
+              <li>macOS（构建中）</li>
               <li>Web 亦可（无需安装）</li>
             </ul>
-            <span class="btn btn-disabled btn-lg dl-cta" aria-disabled="true">下载 TsBuddy · 即将发布</span>
-            <p class="install-hint">安装后飞书登录一次，即可在四个系统间切换。构建产物就绪后将在此页直接下载。</p>
+            <a class="btn btn-primary btn-lg dl-cta" href="./downloads/TsBuddy-0.1.5-setup.exe" download>
+              下载 .exe
+            </a>
+            <p class="install-hint">
+              安装后飞书登录一次，即可在四个系统间切换。首次启动自动拉起本地 BspBuddy 与知识库后端。
+            </p>
           </article>
           <article class="dl-card">
             <div class="dl-head">
               <span class="dl-name">TsCoder IDE</span>
-              <span class="dl-version">v7.4.20</span>
+              <span class="dl-version">v7.4.22</span>
             </div>
             <p class="dl-desc">VS Code AI coding agent 扩展。对话写码、终端执行、内联补全、Agent Manager 多会话编排。</p>
             <ul class="dl-meta">
               <li>VS Code <code>^1.105</code></li>
               <li>Windows · macOS · Linux</li>
             </ul>
-            <a class="btn btn-primary btn-lg dl-cta" href="./downloads/tsbuddy-code-7.4.20.vsix" download>
+            <a class="btn btn-primary btn-lg dl-cta" href="./downloads/tscoder-code-7.4.22.vsix" download>
               下载 .vsix
             </a>
             <p class="install-hint">
@@ -478,15 +482,19 @@
           <article class="dl-card">
             <div class="dl-head">
               <span class="dl-name">BspBuddy 桌面版</span>
-              <span class="dl-version">即将发布</span>
+              <span class="dl-version">v0.1.0</span>
             </div>
             <p class="dl-desc">专家系统桌面工作台：召唤专家、管理 SOP / Skill / 绑定，对话与任务编排主入口。</p>
             <ul class="dl-meta">
               <li>Windows（<code>.exe</code>）</li>
               <li>macOS（<code>.dmg</code>）</li>
             </ul>
-            <span class="btn btn-disabled btn-lg dl-cta" aria-disabled="true">安装包构建中</span>
-            <p class="install-hint">构建产物就绪后将在此页直接下载，无需等待分发渠道。</p>
+            <a class="btn btn-primary btn-lg dl-cta" href="./downloads/BspBuddy-0.1.0-setup.exe" download>
+              下载 .exe
+            </a>
+            <p class="install-hint">
+              安装：运行安装包，按向导完成即可。macOS 安装包构建中，发布后同页更新。
+            </p>
           </article>
           <article class="dl-card">
             <div class="dl-head">

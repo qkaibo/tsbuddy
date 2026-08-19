@@ -66,7 +66,7 @@ impl: website/
 | Multica | 项目管理中枢 | 需求、里程碑、任务、验收看板；agent 结果与 diff 实时挂回，项目信息唯一真相源 | 了解机制 |
 | BspBuddy | 专家系统工作台 | 领域专家注册、SOP / Skill / MCP 绑定、规则策略下发；召唤专家与任务编排主入口 | 了解机制 |
 | 知识库引擎 | 独立知识底座 | 文档入库 → OKF 概念化 → 分块索引 → 语义检索；三层空间隔离，沉淀须过审核 | 了解分层知识 |
-| TsCoder | 编码现场 | 对话生成代码、执行终端命令、内联补全、浏览器自动化、自动重构、自定义模式；支持 500+ 模型 | 下载 `.vsix`（v7.4.20） |
+| TsCoder | 编码现场 | 对话生成代码、执行终端命令、内联补全、浏览器自动化、自动重构、自定义模式；支持 500+ 模型 | 下载 `.vsix`（v7.4.21） |
 
 ### 4.2 下载区规则
 
@@ -101,6 +101,30 @@ impl: website/
 1. **打包目录** — `website/pack.ps1`（或 `pack.sh`）→ 上传 `website/dist/`
 2. **Docker** — `docker build -t tsbuddy-website:latest website` → `docker run -p 80:80 …`
 3. **Pages / CDN** — 直接 Publish `website` 或 `website/dist`
+
+### 已上线环境（内网 10.2.130.9，2026-08-18）
+
+与 TsBuddy 后端同机，nginx 容器托管 `website/dist/`：
+
+- 服务：`website-nginx`（`nginx:1.27-alpine`），映射宿主机 `80:80`
+- 挂载：`website/nginx.conf` → `/etc/nginx/conf.d/default.conf`；`website/dist/` → `/usr/share/nginx/html`
+- 访问：`http://10.2.130.9/`（宣传页）、`http://10.2.130.9/downloads/<file>`（下载产物）
+- compose 片段：
+
+```yaml
+  website-nginx:
+    image: nginx:1.27-alpine
+    container_name: tsbuddy-website
+    ports: ["80:80"]
+    volumes:
+      - ./website/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./website/dist:/usr/share/nginx/html:ro
+    restart: unless-stopped
+```
+
+> nginx 语法校验：`docker run --rm -v ./website/nginx.conf:/etc/nginx/conf.d/default.conf:ro nginx:1.27-alpine nginx -t`
+
+**发布更新：** `pack.ps1` 重新打包 → scp 上传 `website/dist/`（或 `website/nginx.conf`）到 `~/tsbuddy-backend/website/` → nginx 直接读宿主机文件，无需重建容器。
 
 **发布下载产物：** 将新构建的 `tsbuddy-code-<version>.vsix` 放入 `website/downloads/` 并更新 `index.html` 中版本号与链接，再打包/部署。
 

@@ -28,6 +28,16 @@ docker build -t tscoder-website:latest website
 docker run --rm -d -p 80:80 --name tscoder-web tscoder-website:latest
 ```
 
+## 已上线（内网 10.2.130.9）
+
+与 TsBuddy 后端同机，nginx 容器托管 `website/dist/`（见 PRD「7. 部署」）。发布更新：
+
+1. `powershell -File website/pack.ps1` 重新打包
+2. 上传 `dist/`（或 `nginx.conf`）到服务器 `~/tsbuddy-backend/website/`
+3. nginx 直接读宿主机文件，**无需重建容器**
+
+访问：`http://10.2.130.9/` · 下载：`http://10.2.130.9/downloads/<file>`
+
 ## 常见托管
 
 | 方式 | 做法 |
