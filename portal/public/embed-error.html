@@ -10,10 +10,8 @@
   <main class="wrap" style="padding-top: 48px">
     <h1>无法嵌入产品表面</h1>
     <p class="hero-sub" id="msg">加载失败</p>
-    <p class="login-note">
-      BspBuddy：需本机已构建 embed（BspBuddy 仓 <code>npm run build</code>），并配置 <code>BSPBUDDY_ROOT</code>。<br />
-      Multica：需 Multica API 与 Web（默认 <code>http://127.0.0.1:3000</code>）已启动。<br />
-      请勿同时单独启动各产品独立 Desktop（会抢端口）。
+    <p class="login-note" id="hint">
+      请完全退出 TsBuddy 后重开，并确认统一入口可打开。不要同时运行独立 BspBuddy / Multica 桌面端（会抢端口）。
     </p>
     <p>
       <button type="button" class="btn btn-primary" data-desktop-nav="portal">返回 Portal</button>
@@ -23,6 +21,13 @@
     const q = new URLSearchParams(location.search);
     const msg = q.get('msg') || '未知错误';
     document.getElementById('msg').textContent = msg;
+    const product = q.get('product') || '';
+    const hint = document.getElementById('hint');
+    if (hint && /introspect unreachable|10061|ECONNREFUSED/i.test(msg)) {
+      hint.textContent = '本机专家服务连不上统一入口验票。请结束旧的 BspBuddy 进程后重开 TsBuddy，不要同时开独立 BspBuddy（占用 52020）。';
+    } else if (hint && product === 'multica') {
+      hint.textContent = 'Multica Web / API 未就绪。请确认统一入口下发的 Multica 地址可访问，不要同时开独立 Multica 桌面端。';
+    }
   </script>
   <script src="/desktop-chrome.js"></script>
 </body>

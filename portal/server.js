@@ -7,6 +7,7 @@ import { createStore } from './lib/store.js';
 import { makeFeishu } from './lib/feishu.js';
 import { DEMO_USERS, PRODUCTS, productAccount } from './lib/mockProducts.js';
 import { enrichIdentity } from './lib/orgTenantMap.js';
+import { clientFacingUrl } from './lib/publicUrl.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -20,6 +21,19 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const portalSession = (req) => store.readCookieSession(req, PORTAL_COOKIE);
+
+/** BspBuddy URL Native IDE can actually reach (not Portal-machine loopback). */
+function clientFacingBspbuddyUrl() {
+  if (config.bspbuddy.mode !== 'real') return config.baseUrl.replace(/\/+$/, '');
+  return clientFacingUrl(config.bspbuddy.baseUrl, config.baseUrl, config.bspbuddy.publicBaseUrl);
+}
+
+function bspbuddyExchangeHint() {
+  if (config.bspbuddy.mode === 'real') {
+    return { url: clientFacingBspbuddyUrl(), path: '/api/auth/portal' };
+  }
+  return { url: config.baseUrl.replace(/\/+$/, ''), path: '/mock/bspbuddy/exchange' };
+}
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -70,6 +84,7 @@ app.get('/api/health', (_req, res) => {
     bspbuddyMode: config.bspbuddy.mode,
     bspbuddyLaunch: config.bspbuddy.launch,
     bspbuddyBaseUrl: config.bspbuddy.mode === 'real' ? config.bspbuddy.baseUrl : null,
+    bspbuddyPublicBaseUrl: config.bspbuddy.mode === 'real' ? clientFacingBspbuddyUrl() : null,
     multicaMode: config.multica.mode,
     multicaLaunch: config.multica.launch,
     multicaBaseUrl: config.multica.mode === 'real' ? config.multica.baseUrl : null,
@@ -196,24 +211,23 @@ app.get('/auth/feishu/callback', async (req, res) => {
       }
       const multicaCode = crypto.randomBytes(24).toString('base64url');
       const bspbuddyCode = crypto.randomBytes(24).toString('base64url');
+      const portalGrant = crypto.randomBytes(24).toString('base64url');
       store.set(`code:${multicaCode}`, { target: 'multica', identity, returnUrl: '/' }, config.codeTtlMs);
       store.set(`code:${bspbuddyCode}`, { target: 'bspbuddy', identity, returnUrl: '/' }, config.codeTtlMs);
+      store.set(`grant:${portalGrant}`, { identity, clientId }, SESSION_TTL_MS);
       const q = new URLSearchParams({
         code: multicaCode,
         bspbuddy_code: bspbuddyCode,
+        portal_grant: portalGrant,
         state,
       });
       const serverUrl =
         (typeof multicaApiUrl === 'string' && multicaApiUrl.trim()) ||
         (config.multica.mode === 'real' ? config.multica.baseUrl : '');
       if (serverUrl) q.set('server_url', serverUrl.replace(/\/+$/, ''));
-      if (config.bspbuddy.mode === 'real') {
-        q.set('bspbuddy_url', config.bspbuddy.baseUrl.replace(/\/+$/, ''));
-        q.set('bspbuddy_exchange', '/api/auth/portal');
-      } else {
-        q.set('bspbuddy_url', config.baseUrl.replace(/\/+$/, ''));
-        q.set('bspbuddy_exchange', '/mock/bspbuddy/exchange');
-      }
+      const bsp = bspbuddyExchangeHint();
+      q.set('bspbuddy_url', bsp.url);
+      q.set('bspbuddy_exchange', bsp.path);
       const sep = redirectUri.includes('?') ? '&' : '?';
       const dest = `${redirectUri}${sep}${q.toString()}`;
       console.log(`[portal] native redirect → ${dest.slice(0, 140)}…`);
@@ -316,6 +330,35 @@ app.post('/api/portal/codes', (req, res) => {
   });
 });
 
+// Native IDE: mint another product code from the portal_grant issued at Feishu callback.
+// Cookie-less — the plugin has no browser session.
+app.post('/api/portal/native/codes', (req, res) => {
+  const { grant, target } = req.body ?? {};
+  if (target !== 'multica' && target !== 'bspbuddy') {
+    return res.status(400).json({ error: 'invalid_target', message: 'target 必须是 multica 或 bspbuddy' });
+  }
+  if (typeof grant !== 'string' || !grant) {
+    return res.status(401).json({ error: 'unauthorized', message: '缺少 portal_grant' });
+  }
+  const entry = store.get(`grant:${grant}`);
+  if (!entry?.identity) {
+    return res.status(401).json({ error: 'unauthorized', message: 'grant 无效或已过期，请重新飞书登录' });
+  }
+  const code = crypto.randomBytes(24).toString('base64url');
+  store.set(`code:${code}`, { target, identity: enrichIdentity(entry.identity), returnUrl: '/' }, config.codeTtlMs);
+  const body = {
+    code,
+    expires_in: Math.floor(config.codeTtlMs / 1000),
+    target,
+  };
+  if (target === 'bspbuddy') {
+    const bsp = bspbuddyExchangeHint();
+    body.bspbuddy_url = bsp.url;
+    body.bspbuddy_exchange = bsp.path;
+  }
+  res.json(body);
+});
+
 // 产品后端回调 Portal 验 code（一次性，用过即废）
 app.post('/api/portal/codes/introspect', (req, res) => {
   const { code, target } = req.body ?? {};
@@ -406,6 +449,7 @@ app.listen(config.port, () => {
   console.log(`  登录        ${config.baseUrl}/auth/feishu`);
   console.log(`  Native 授权 ${config.baseUrl}/auth/feishu/authorize?client_id=…&redirect_uri=…&state=…`);
   console.log(`  签发 code   POST ${config.baseUrl}/api/portal/codes`);
+  console.log(`  Native 补票 POST ${config.baseUrl}/api/portal/native/codes`);
   console.log(`  introspect  POST ${config.baseUrl}/api/portal/codes/introspect`);
   console.log(`  mock 兑换    POST ${config.baseUrl}/mock/{multica|bspbuddy}/exchange`);
 });

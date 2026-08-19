@@ -14,10 +14,14 @@ const { setTimeout: sleep } = require('node:timers/promises');
 
 const PORTAL_ROOT = path.resolve(__dirname, '..');
 const PRELOAD = path.join(__dirname, 'preload.cjs');
-let BASE_URL = (process.env.PORTAL_BASE_URL || 'http://localhost:3100').replace(/\/?$/, '');
 const SMOKE = process.env.PORTAL_DESKTOP_SMOKE === '1';
 const TITLEBAR_HEIGHT = 36;
 const IS_PACKAGED = () => Boolean(app?.isPackaged);
+/** 安装包默认只连这一处统一入口；各系统地址登录后由 Portal 下发。开发态仍用本机。 */
+const PACKAGED_PORTAL_URL = 'http://10.2.130.9:3100';
+let BASE_URL = (
+  process.env.PORTAL_BASE_URL || (IS_PACKAGED() ? PACKAGED_PORTAL_URL : 'http://localhost:3100')
+).replace(/\/?$/, '');
 
 // 打包后（asar:false）app 落在 resources/app/，server.js 与 node_modules 同目录可直接运行。
 //   - bspbuddy/   BspBuddy out/ + backend exe（extraResources）
@@ -150,8 +154,24 @@ function loadExternalEnv() {
   return merged;
 }
 
+/** FastAPI 验 portal_code 必须打到当前统一入口。安装包禁止沿用本机 3100（不会起本地 Portal）。 */
+function bindPortalIntrospectEnv() {
+  const next = `${BASE_URL}/api/portal/codes/introspect`;
+  const cur = String(process.env.PORTAL_INTROSPECT_URL || '').trim();
+  const loopback = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::|\/|$)/i;
+  if (IS_PACKAGED() || !cur || loopback.test(cur)) {
+    process.env.PORTAL_INTROSPECT_URL = next;
+  }
+}
+
 async function ensureServer() {
   if (await fetchOk(`${BASE_URL}/api/health`)) return;
+
+  if (IS_PACKAGED()) {
+    throw new Error(
+      `无法连接统一入口 ${BASE_URL}。请确认内网可达后重试；安装包不会在本机起模拟飞书。`,
+    );
+  }
 
   const serverEntry = path.join(PORTAL_SERVER_ROOT, 'server.js');
   if (!fs.existsSync(serverEntry)) {
@@ -258,11 +278,7 @@ async function loadBspbuddyEmbed() {
   }
 
   process.env.BSPBUDDY_BACKEND_DIR = path.join(BSPBUDDY_ROOT, 'backend');
-  // BspBuddy 后端验 code 的回调地址跟随 Portal 实际地址（本地 or 云端共享），
-  // 用户显式设置时优先保留。
-  if (!process.env.PORTAL_INTROSPECT_URL) {
-    process.env.PORTAL_INTROSPECT_URL = `${BASE_URL}/api/portal/codes/introspect`;
-  }
+  bindPortalIntrospectEnv();
   // 打包分发：用内置 embeddable Python 直接跑源码（PyInstaller 产物会被部分杀软拦截，
   // 官方签名 embeddable Python 则安全）。main.cjs 侧不设 BSPBUDDY_BACKEND_EXE，
   // 由 fastapi-bridge 检测到 bundled runtime 后自动选择启动方式。
@@ -290,11 +306,24 @@ async function loadBspbuddyEmbed() {
   }
 }
 
+/** 并发点击 / 预热不能各 import 一次：bootstrap 中途 bootstrapped 仍为 false，会重复 ipcMain.handle。 */
+let buddyEmbedPromise = null;
+
 async function ensureBuddyEmbed() {
   if (buddyEmbed) return buddyEmbed;
-  buddyEmbed = await loadBspbuddyEmbed();
-  await buddyEmbed.bootstrapEmbed();
-  return buddyEmbed;
+  if (!buddyEmbedPromise) {
+    buddyEmbedPromise = (async () => {
+      const mod = await loadBspbuddyEmbed();
+      await mod.bootstrapEmbed();
+      buddyEmbed = mod;
+      return mod;
+    })().catch((err) => {
+      buddyEmbedPromise = null;
+      buddyEmbed = null;
+      throw err;
+    });
+  }
+  return buddyEmbedPromise;
 }
 
 async function showPortalSurface(url) {
@@ -957,6 +986,7 @@ app.whenReady().then(async () => {
     multicaMode = 'mock';
     multicaLaunch = 'http';
   }
+  bindPortalIntrospectEnv();
   console.log(
     `[portal-desktop] BSPBUDDY_ROOT=${BSPBUDDY_ROOT} mode=${bspbuddyMode} launch=${bspbuddyLaunch}`,
   );

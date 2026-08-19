@@ -114,9 +114,11 @@ Portal 校验 redirect_uri 白名单 → 签一次性 portal_code
 VS Code URI handler 唤醒扩展
   │  校验 state 回显一致
   ▼
-kilocode POST Multica /auth/portal  { code }
+kilocode 同时：
+  POST Multica /auth/portal  { code }           → Multica JWT（任务）
+  POST {bspbuddy_url}{bspbuddy_exchange} { bspbuddy_code } → BspBuddy Bearer（专家）
   ▼
-拿到 Multica JWT → 写 ~/.multica/config.json → 触发任务 Tab 刷新
+写 ~/.tscoder/config.json（token + bspbuddy_token + bspbuddy_url）→ 任务 Tab 与专家 Tab 刷新
 ```
 
 ## 契约
@@ -146,7 +148,8 @@ Portal 存 `state → { client_id, redirect_uri, multica_api_url, ts }`（TTL �
 
 飞书授权成功后，除现有「设 cookie → 跳 `/`」路径外，**按 `state` 是否命中 Native 授权**分叉：
 
-- 命中：不设 cookie，校验 `redirect_uri` 白名单 → 签一次性 `portal_code`（复用现有 `code:` store，`target=multica`）→ 302 到 `redirect_uri?code=…&state=…`。
+- 命中：不设 cookie，校验 `redirect_uri` 白名单 → 签一次性 `portal_code`（复用现有 `code:` store，**同时** `target=multica` 与 `target=bspbuddy`）+ 可续签的 `portal_grant` → 302 到 `redirect_uri?code=…&bspbuddy_code=…&portal_grant=…&bspbuddy_url=…&state=…`。
+- `bspbuddy_url` 必须是 **IDE 能访问的地址**：Portal 本机 `127.0.0.1:52020` 对局域网里的 Qoder/VS Code 无效。实现上把 loopback 主机名改写成 `PORTAL_BASE_URL` 的主机名（可用 `BSPBUDDY_PUBLIC_BASE_URL` 覆盖）。
 - 未命中：走现有 Web 路径（行为不变）。
 
 ### Multica：零改动

@@ -28,6 +28,8 @@ export const config = {
   bspbuddy: {
     mode: (process.env.BSPBUDDY_MODE || 'mock').toLowerCase() === 'real' ? 'real' : 'mock',
     baseUrl: (process.env.BSPBUDDY_BASE_URL || 'http://127.0.0.1:52020').replace(/\/+$/, ''),
+    // Native IDE is not on the Portal host; loopback 127.0.0.1:52020 is rewritten to Portal hostname unless this is set.
+    publicBaseUrl: (process.env.BSPBUDDY_PUBLIC_BASE_URL || '').replace(/\/+$/, ''),
     ssoPath: process.env.BSPBUDDY_SSO_PATH || '/auth/sso',
     launch: (() => {
       const raw = (process.env.BSPBUDDY_LAUNCH || '').toLowerCase();

@@ -14,6 +14,8 @@
 # Portal .env
 BSPBUDDY_MODE=real
 BSPBUDDY_BASE_URL=http://127.0.0.1:52020
+# Native IDE 不在 Portal 本机：不填则把 127.0.0.1 改写成 PORTAL_BASE_URL 主机名
+# BSPBUDDY_PUBLIC_BASE_URL=http://10.2.130.9:52020
 BSPBUDDY_LAUNCH=embed          # Desktop 单窗嵌入完整 UI（默认）
 # BSPBUDDY_ROOT=D:\work\BspBuddy
 

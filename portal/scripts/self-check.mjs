@@ -65,6 +65,42 @@ async function main() {
   data = await res.json();
   ok(data.loggedIn === true && data.identity.name === USER_NAME, `已登录：${data.identity?.name} / union_id=${data.identity?.union_id}`);
 
+  // 2.5 Native IDE：一次飞书 → Multica code + BspBuddy code + portal_grant
+  console.log('②.5 Native IDE 双票回调');
+  const nativeState = 'n-' + Date.now();
+  const redirectUri = 'http://127.0.0.1:9/multica/auth';
+  res = await req(
+    `/auth/feishu/authorize?client_id=TsCoder-ide&redirect_uri=${encodeURIComponent(redirectUri)}&state=${nativeState}`,
+  );
+  ok(res.status === 302, 'GET /auth/feishu/authorize Native 白名单通过');
+  location = res.headers.get('location');
+  res = await req(location + (location.includes('?') ? '&' : '?') + 'auto=1&user=' + USER);
+  ok(res.status === 302 && /\/auth\/feishu\/callback\?/.test(res.headers.get('location') || ''), 'Native mock 飞书 → callback');
+  location = res.headers.get('location');
+  res = await req(location);
+  const dest = res.headers.get('location') || '';
+  ok(res.status === 302 && dest.startsWith(redirectUri), 'callback → Native loopback（不设 cookie）');
+  let destUrl = null;
+  try {
+    destUrl = dest ? new URL(dest) : null;
+  } catch {
+    destUrl = null;
+  }
+  ok(!!destUrl?.searchParams.get('code'), '带回 Multica code');
+  ok(!!destUrl?.searchParams.get('bspbuddy_code'), '带回 bspbuddy_code');
+  ok(!!destUrl?.searchParams.get('portal_grant'), '带回 portal_grant');
+  ok(destUrl?.searchParams.get('state') === nativeState, 'state 回显一致');
+  const grant = destUrl?.searchParams.get('portal_grant') || '';
+  if (grant) {
+    res = await req('/api/portal/native/codes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ grant, target: 'bspbuddy' }),
+    });
+    data = await res.json();
+    ok(res.status === 200 && data.code && data.bspbuddy_exchange, 'portal_grant 可补签 bspbuddy code');
+  }
+
   // 3. 签发 code → 进 Multica
   console.log('③ 进 Multica（code 换独立会话）');
   res = await req('/api/portal/codes', {
