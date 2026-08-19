@@ -1,7 +1,7 @@
 {
   "name": "tsbuddy-portal",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.5",
   "description": "TsBuddy 统一入口 · 本地自包含实现（portal-001 / portal-01 P1 本地版）",
   "type": "module",
   "main": "desktop/main.cjs",
@@ -12,6 +12,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "self-check": "node scripts/self-check.mjs",
+    "check:public-url": "node scripts/public-url-check.mjs",
     "check:bspbuddy": "node scripts/bspbuddy-real-check.mjs",
     "check:multica": "node scripts/multica-real-check.mjs",
     "desktop": "electron .",
@@ -20,7 +21,7 @@
     "build:backend": "powershell -ExecutionPolicy Bypass -File scripts/build-backend.ps1",
     "build:bspbuddy": "bash scripts/build-bspbuddy.sh",
     "build:resources": "powershell -ExecutionPolicy Bypass -File scripts/build-resources.ps1",
-    "pack": "electron-builder --win --x64 -c.directories.output=dist-out -c.electronDist=.build-electron",
+    "pack": "electron-builder --win --x64 -c.directories.output=dist-out9 -c.electronDist=.build-electron",
     "pack:dir": "electron-builder --win --x64 --dir -c.directories.output=dist-out -c.electronDist=.build-electron"
   },
   "dependencies": {
