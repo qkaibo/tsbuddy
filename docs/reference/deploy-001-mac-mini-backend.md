@@ -173,11 +173,16 @@ cp bspbuddy.env.example .env.bspbuddy
 首次可用 `setup-env-on-mac.sh` 的思路：随机生成 `POSTGRES_PASSWORD`、`APP_SECRET` 等并写入。
 **务必修改默认密钥**（compose 对 `POSTGRES_PASSWORD` 使用 `:?` 校验，未设置会直接报错）。
 
-Multica 的 `PORTAL_INTROSPECT_URL` 需指向共享 Portal BFF：
+Multica 与 BspBuddy 的 `PORTAL_INTROSPECT_URL` 都需指向共享 Portal BFF：
 
 ```ini
 # .env.multica
 PORTAL_INTROSPECT_URL=http://portal-bff:3100/api/portal/codes/introspect
+
+# .env.bspbuddy（IDE 专家 / Skill 商店换票）
+PORTAL_INTROSPECT_URL=http://portal-bff:3100/api/portal/codes/introspect
+PORTAL_DEFAULT_TENANT_ID=tenant_demo
+PORTAL_ALLOW_CREATE_USER=true
 ```
 
 （compose 内服务名 `portal-bff` 在容器网络内可解析；不要写本机 IP，DHCP 可能变化。）
@@ -208,7 +213,8 @@ curl -sS 'http://127.0.0.1:3000/login?portal_embed=1' | grep -c portal_embed
 | `docker buildx` 拉取 base 镜像超时 | Docker Hub 不可达 | `buildkitd.toml` 配 daocloud 镜像加速并重建 builder |
 | `go mod download` 超时 | `proxy.golang.org` 不可达 | Dockerfile 已设 `ENV GOPROXY=https://goproxy.cn,direct` |
 | `exec /app/.venv/bin/uvicorn: no such file or directory` | 从 builder 阶段 COPY venv 会破坏符号链接 | 使用单阶段 Dockerfile（venv 建在最终镜像内） |
-| SSH 内 `docker: command not found` | macOS 非交互 shell PATH 不全 | 脚本内显式 `export PATH=/usr/local/bin:...` |
+| 任务已登录、专家/Skill 商店一直「凭证未同步」 | BspBuddy 容器 `PORTAL_INTROSPECT_URL` 为空（镜像默认空串），换票 503 | compose `environment` 设 `http://portal-bff:3100/api/portal/codes/introspect` 后 recreate |
+| 飞书授权页报「你没有"XX"的使用权限，当前登录账号为…，下列账号均无权限」 | 飞书**自建应用有组织边界**：应用创建在某组织，登录账号属另一组织（或在测试中/未在可用范围） | 应用在开放平台「版本管理与发布」→ 发布到企业/加入测试人员；确认重定向 URL 含 `{PORTAL_BASE_URL}/auth/feishu/callback`；用户用应用所属组织的飞书账号授权。跨企业协作须：加外部成员 / 各公司独立建应用 / 走 ISV |
 | PowerShell 下执行 `.sh` 变量被展开 | `$PATH` 等被 PowerShell 解析 | 用 `wsl -d ... -- bash script.sh` 或本地脚本文件避免内联 |
 | WSL 内 scp 传镜像卡死 | `/mnt/d` 9P 挂载读大文件慢 | 用 Windows 侧 `scp` 直传（脚本已内置 `cmd.exe /c scp`） |
 | compose 启动报 `POSTGRES_PASSWORD` 未设置 | env 文件缺失/变量名不一致 | 检查 `.env.multica` 存在且 compose 同名引用 |

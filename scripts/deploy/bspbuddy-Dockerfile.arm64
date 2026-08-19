@@ -13,7 +13,6 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     DATABASE_URL="sqlite:////data/bspbuddy.db" \
-    PORTAL_INTROSPECT_URL="" \
     PATH="/app/.venv/bin:$PATH"
 
 # Dependencies (layer cached on pyproject.toml / uv.lock changes only)

@@ -65,6 +65,7 @@ TsBuddy = **一个 compose 编排（5 个容器跑在 Mac mini）+ 一个 Electr
 | portal-bff | Mac mini | Node/Express | 3100 | 卷挂载源码，node:22-alpine |
 | bspbuddy-backend | Mac mini | FastAPI | 52020 | fork 构建 arm64 |
 | TsBuddy.exe | Windows 本机 | Electron | 3100(本地BFF)/52020(本地FastAPI) | NSIS 安装包 / 便携版 |
+| TsCoder 插件（kilocode VSIX） | 同事 VS Code | TS | 随机本地 CLI 端口 + 共享服务地址 | `.vsix` 分发 |
 
 ## 机制一：镜像构建 — WSL 交叉编译 arm64
 
@@ -226,17 +227,29 @@ TsBuddy.exe
 
 即：Portal 壳和 BspBuddy 可完全离线，Multica 依赖云端可达。
 
-## 机制七：数据流全景 — 一次完整的登录→换票→嵌入
+## 机制八：TsCoder 插件构建期注入 — 生产/调试区分
 
-```
-1. 用户开 TsBuddy → main.cjs 探活云端 BFF → 连 10.2.130.9:3100
-2. 点「进入 Multica」→ portal-bff 飞书 OAuth 登录（回调回 :3100）
-3. Portal 前端请求 POST /api/portal/codes {target:multica} → 得 code
-4. 桌面壳 POST {MULTICA_BASE_URL}/auth/portal {code} → Multica 内省 Portal → JWT+cookie
-5. 桌面壳种 Web origin cookie + localStorage.multica_token → 打开 {MULTICA_WEB_URL}/login?portal_embed=1
-6. /login 认 token → 跳 {slug}/issues 工作区 → 单窗嵌入
-7. 切 BspBuddy：同样换票 → 本机 FastAPI :52020 POST /api/auth/portal → JWT → embed
-```
+**问题**：插件 `DEFAULT_PORTAL_BASE_URL` 曾是硬编码 `http://localhost:3100`。同事装了生产包后默认连本机，连不到共享 BFF，需要手工改配置，体验差。
+
+**方案**：esbuild `define` 在**构建期**注入 `__TSCODER_PORTAL_URL__` 常量，运行时不再有写死的云端地址。
+
+| 构建形态 | 触发条件 | 注入的 Portal 默认 |
+|---------|---------|-------------------|
+| 开发调试（`bun esbuild.js` / `--watch` / `bun run compile`） | 无 `--production` | `undefined` → `endpoints.ts` 回退 `http://localhost:3100` |
+| 生产构建（`bun esbuild.js --production` / `bun run build:launch`） | 无 `TSCODER_PORTAL_URL` | `http://10.2.130.9:3100`（内网共享 BFF） |
+| 生产构建 + 显式覆盖 | 设 `TSCODER_PORTAL_URL` 环境变量 | 使用该值（如正式域名 `https://portal.example.com`） |
+
+**运行时优先级**（`config.ts` `readStoredEndpoints()`，高 → 低）：
+1. 用户环境变量 `PORTAL_BASE_URL` / `TSCODER_PORTAL_URL`
+2. `kilo.jsonc` → `multica.portalUrl`
+3. 构建期注入的 `DEFAULT_PORTAL_BASE_URL`
+
+**落地文件**（`kilocode-main/packages/kilo-vscode`）：
+- `src/multica/endpoints.ts`：`DEFAULT_PORTAL_BASE_URL` 读 `declare const __TSCODER_PORTAL_URL__`，无注入时回退 localhost
+- `esbuild.js`：`portalDefine` 按 `TSCODER_PORTAL_URL` 环境变量 / `--production` 生成 define，挂到 extension 配置
+- `script/launch.ts`：dev 模式走 `bun run compile`（不注入）；vsix 模式走 `bun run build:launch`（注入）
+
+> 与桌面端不同，插件**不读 `.env`**——它拿的是构建期烧进去的默认值 + 登录回调后写入 `~/.tscoder/config.json` 的 `server_url` / `appUrl` / `bspbuddyUrl`。因此改共享地址 → 重新打包 VSIX，而不是改配置。
 
 ## 环境变量矩阵
 
@@ -291,8 +304,10 @@ MULTICA_MODE=real   MULTICA_BASE_URL=http://10.2.130.9:8080   MULTICA_WEB_URL=ht
 
 - **多用户会话集中在 Mac mini**：portal-bff 用内存/文件 session；并发用户多时需评估持久化（Redis/DB）。
 - **飞书回调地址依赖内网 IP** `10.2.130.9`：DHCP 变化需同步改 portal-bff env、
-  multica env、桌面端 `.env`、飞书开放平台白名单四处。
+  multica env、桌面端 `.env`、**插件重新打包**、飞书开放平台白名单五处。
 - **web 构建时间长**（20–30 分钟）：只改前端可考虑在 Mac mini 直接 `pnpm dev` 联调，
   但**生产镜像必须 fork 构建**（官方镜像缺修复）。
 - **跨平台镜像只能 WSL 构建**：Mac mini 本身无 Node 构建链（除 portal-bff 源码挂载）。
 - **BspBuddy 必须在用户本机**：agent 执行任务依赖本机 daemon/CLI，不进 Docker。
+- **插件 Portal 默认是构建期注入**：改共享地址须重打包 VSIX；若将来换正式域名，打包时传
+  `TSCODER_PORTAL_URL=https://portal.example.com` 即可，无需改代码。

@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Page-1" id="YyEgW7DNl9D8tRDAfrdQ">
-    <mxGraphModel dx="2083" dy="1432" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+    <mxGraphModel dx="1563" dy="1074" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -124,9 +124,8 @@
         <mxCell id="e7" edge="1" parent="1" source="ide" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#9673a6;strokeWidth=1.5;fontSize=10;exitX=1;exitY=1;exitDx=0;exitDy=0;entryX=0.1;entryY=0;entryDx=0;entryDy=0;" target="expert" value="订阅专家 · 知识注入">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="590" y="500" />
-              <mxPoint x="590" y="660" />
-              <mxPoint x="658" y="660" />
+              <mxPoint x="590" y="490" />
+              <mxPoint x="662" y="490" />
             </Array>
           </mxGeometry>
         </mxCell>

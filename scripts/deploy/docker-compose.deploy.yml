@@ -101,6 +101,11 @@ services:
       - "52020:52020"
     env_file:
       - .env.bspbuddy
+    environment:
+      # Image ENV sets this empty, which disables Portal SSO (IDE Skill store / experts exchange).
+      PORTAL_INTROSPECT_URL: http://portal-bff:3100/api/portal/codes/introspect
+      PORTAL_DEFAULT_TENANT_ID: tenant_demo
+      PORTAL_ALLOW_CREATE_USER: "true"
     volumes:
       - bspbuddy_data:/data
     restart: unless-stopped
