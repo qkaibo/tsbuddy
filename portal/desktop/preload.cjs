@@ -11,4 +11,8 @@ contextBridge.exposeInMainWorld('portalDesktop', {
   showSurface: (surface, opts = {}) => ipcRenderer.invoke('portal:show-surface', { surface, ...opts }),
   focusPortal: (url) => ipcRenderer.invoke('portal:focus-portal', { url }),
   focusProduct: (product) => ipcRenderer.invoke('portal:focus-product', { product }),
+  getServerUrl: () => ipcRenderer.invoke('portal:get-server-url'),
+  testServerUrl: (url) => ipcRenderer.invoke('portal:test-server-url', { url }),
+  setServerUrl: (url) => ipcRenderer.invoke('portal:set-server-url', { url }),
+  openServerSetup: () => ipcRenderer.invoke('portal:show-server-setup'),
 });

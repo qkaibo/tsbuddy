@@ -9,7 +9,7 @@
 <body class="is-desktop">
   <main class="wrap" style="padding-top: 48px">
     <h1>无法嵌入产品表面</h1>
-    <p class="hero-sub" id="msg">加载失败</p>
+    <p class="hero-sub" id="msg" style="white-space: pre-wrap; word-break: break-word">加载失败</p>
     <p class="login-note" id="hint">
       请完全退出 TsBuddy 后重开，并确认统一入口可打开。不要同时运行独立 BspBuddy / Multica 桌面端（会抢端口）。
     </p>
@@ -25,6 +25,8 @@
     const hint = document.getElementById('hint');
     if (hint && /introspect unreachable|10061|ECONNREFUSED/i.test(msg)) {
       hint.textContent = '本机专家服务连不上统一入口验票。请结束旧的 BspBuddy 进程后重开 TsBuddy，不要同时开独立 BspBuddy（占用 52020）。';
+    } else if (hint && /FASTAPI_BOOT_FAIL|FastAPI did not start/.test(msg)) {
+      hint.textContent = '本机专家后端未能启动（上方为后端真实日志）。常见原因：杀毒软件拦截 python.exe、52020 端口被其它程序占用、或安装目录被杀软清理。请把日志发给管理员，或卸载后以管理员身份重新安装。';
     } else if (hint && product === 'multica') {
       hint.textContent = 'Multica Web / API 未就绪。请确认统一入口下发的 Multica 地址可访问，不要同时开独立 Multica 桌面端。';
     }

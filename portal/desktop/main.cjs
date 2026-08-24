@@ -23,6 +23,42 @@ let BASE_URL = (
   process.env.PORTAL_BASE_URL || (IS_PACKAGED() ? PACKAGED_PORTAL_URL : 'http://localhost:3100')
 ).replace(/\/?$/, '');
 
+/**
+ * 用户在设置页保存的服务器地址，持久化到 userData/settings.json。
+ * 优先级：用户设置 > 安装目录 .env 的 PORTAL_BASE_URL > 打包默认值。
+ * 地址变更无需重新打包，重启即生效。
+ */
+const USER_SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
+
+function loadUserSettings() {
+  try {
+    const file = USER_SETTINGS_FILE();
+    if (!fs.existsSync(file)) return {};
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {
+    console.warn('[portal-desktop] 读取用户设置失败:', e.message);
+    return {};
+  }
+}
+
+function saveUserSettings(patch) {
+  const file = USER_SETTINGS_FILE();
+  const merged = { ...loadUserSettings(), ...patch };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(merged, null, 2), 'utf8');
+  return merged;
+}
+
+/** 用户设置覆盖 BASE_URL（最高优先级）。返回是否发生了覆盖。 */
+function applyUserServerUrl() {
+  const url = String(loadUserSettings().portalBaseUrl || '').trim().replace(/\/+$/, '');
+  if (url) {
+    BASE_URL = url;
+    return true;
+  }
+  return false;
+}
+
 // 打包后（asar:false）app 落在 resources/app/，server.js 与 node_modules 同目录可直接运行。
 //   - bspbuddy/   BspBuddy out/ + backend exe（extraResources）
 // 开发态维持原路径（portal/ 源码 + 外层 BspBuddy 仓）。
@@ -338,6 +374,26 @@ async function showPortalSurface(url) {
   return { ok: true, surface: 'portal', launch: 'embed' };
 }
 
+/**
+ * 服务器连不上 / 用户主动打开设置：加载本地 server-setup.html。
+ * 该页不依赖统一入口，纯本地资源（preload + public/ 静态页），
+ * 用户可填写新的服务器地址保存后重连。
+ */
+async function showServerSetup(message = '') {
+  activeSurface = 'setup';
+  hideProductViews();
+  if (shellView) {
+    shellView.setVisible(true);
+    const file = path.join(PORTAL_ROOT, 'public', 'server-setup.html');
+    await shellView.webContents.loadFile(file, {
+      query: { msg: message, base: BASE_URL },
+    });
+  }
+  syncChromeNav('setup');
+  layoutViews();
+  return { ok: true, surface: 'setup', launch: 'local' };
+}
+
 function ensureMulticaView() {
   if (multicaView || !mainWindow || mainWindow.isDestroyed()) return multicaView;
   multicaView = new WebContentsView({
@@ -356,7 +412,44 @@ function ensureMulticaView() {
     shell.openExternal(url);
     return { action: 'deny' };
   });
+  // 嵌入的 Multica 用 next/font 的 Inter（偏窄偏细，Windows 上观感与系统字体有差距）。
+  // 覆盖 --font-sans 为系统字体栈并对齐 BspBuddy 的抗锯齿，保持同一窗口内观感一致。
+  multicaView.webContents.on('did-navigate', () => injectMulticaThemeCss(multicaView.webContents));
+  multicaView.webContents.on('did-finish-load', () => injectMulticaThemeCss(multicaView.webContents));
   return multicaView;
+}
+
+/** 已注入的 CSS key，先 remove 再 insert，避免 SPA 多次导航后样式累积。 */
+let multicaCssKey = null;
+
+const MULTICA_THEME_CSS = `
+:root, html {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-inter: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+html, body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+`;
+
+async function injectMulticaThemeCss(webContents) {
+  if (!webContents || webContents.isDestroyed()) return;
+  const url = webContents.getURL() || '';
+  if (!/^https?:\/\//.test(url)) return;
+  try {
+    if (multicaCssKey) {
+      await webContents.removeInsertedCSS(multicaCssKey).catch(() => {});
+      multicaCssKey = null;
+    }
+    multicaCssKey = await webContents.insertCSS(MULTICA_THEME_CSS);
+  } catch (err) {
+    console.warn('[portal-desktop] injectMulticaThemeCss:', err instanceof Error ? err.message : err);
+  }
 }
 
 async function exchangeMulticaPortalCode(code) {
@@ -886,9 +979,29 @@ function createMainWindow() {
   return mainWindow;
 }
 
+/** 从当前 BASE_URL 拉取 health，刷新 multica/bspbuddy 模式与地址。失败保持原值。 */
+async function refreshHealth() {
+  try {
+    const h = await (await fetch(`${BASE_URL}/api/health`)).json();
+    bspbuddyMode = h.bspbuddyMode === 'real' ? 'real' : 'mock';
+    bspbuddyLaunch = h.bspbuddyLaunch || (bspbuddyMode === 'real' ? 'embed' : 'http');
+    multicaMode = h.multicaMode === 'real' ? 'real' : 'mock';
+    multicaLaunch = h.multicaLaunch || (multicaMode === 'real' ? 'embed' : 'http');
+    if (typeof h.multicaBaseUrl === 'string' && h.multicaBaseUrl) {
+      MULTICA_BASE_URL = h.multicaBaseUrl.replace(/\/+$/, '');
+    }
+    if (typeof h.multicaWebUrl === 'string' && h.multicaWebUrl) {
+      MULTICA_WEB_URL = h.multicaWebUrl.replace(/\/+$/, '');
+    }
+  } catch {
+    /* keep previous values */
+  }
+}
+
 function registerIpc() {
   ipcMain.handle('portal:get-info', () => ({
     isDesktop: true,
+    version: app.getVersion(),
     baseUrl: BASE_URL,
     singleWindow: true,
     activeSurface,
@@ -906,6 +1019,63 @@ function registerIpc() {
       bspbuddy: activeSurface === 'bspbuddy',
     },
   }));
+
+  ipcMain.handle('portal:get-server-url', () => ({
+    baseUrl: BASE_URL,
+    savedUrl: loadUserSettings().portalBaseUrl || '',
+  }));
+
+  ipcMain.handle('portal:test-server-url', async (_evt, payload = {}) => {
+    const raw = typeof payload.url === 'string' ? payload.url.trim() : '';
+    if (!raw) return { ok: false, error: 'empty_url' };
+    let url;
+    try {
+      const parsed = new URL(raw);
+      if (!/^https?:$/.test(parsed.protocol)) throw new Error('仅支持 http/https');
+      url = parsed.toString().replace(/\/+$/, '');
+    } catch {
+      return { ok: false, error: 'invalid_url' };
+    }
+    try {
+      const res = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) return { ok: false, error: 'http_' + res.status, url };
+      const h = await res.json();
+      return {
+        ok: true,
+        url,
+        multicaMode: h.multicaMode === 'real' ? 'real' : 'mock',
+        bspbuddyMode: h.bspbuddyMode === 'real' ? 'real' : 'mock',
+      };
+    } catch (e) {
+      return { ok: false, error: e.name === 'TimeoutError' ? 'timeout' : e.message, url };
+    }
+  });
+
+  ipcMain.handle('portal:set-server-url', async (_evt, payload = {}) => {
+    const raw = typeof payload.url === 'string' ? payload.url.trim() : '';
+    if (!raw) return { ok: false, error: 'empty_url' };
+    let url;
+    try {
+      const parsed = new URL(raw);
+      if (!/^https?:$/.test(parsed.protocol)) throw new Error('仅支持 http/https');
+      url = parsed.toString().replace(/\/+$/, '');
+    } catch {
+      return { ok: false, error: 'invalid_url' };
+    }
+    // 保存并立即应用到 BASE_URL
+    saveUserSettings({ portalBaseUrl: url });
+    BASE_URL = url;
+    bindPortalIntrospectEnv();
+    // 探活（带超时）：连不上也保留已保存的地址，下次启动会继续重试
+    try {
+      const res = await fetch(`${BASE_URL}/api/health`, { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) return { ok: false, error: 'unreachable', url };
+    } catch {
+      return { ok: false, error: 'unreachable', url };
+    }
+    await refreshHealth();
+    return { ok: true, url };
+  });
 
   ipcMain.handle('portal:show-surface', async (_evt, payload = {}) => {
     const surface = payload.surface;
@@ -933,6 +1103,11 @@ function registerIpc() {
     // 顶栏切换：已进入过则直接显示表面；BspBuddy 无 code 时复用已挂载 view
     return showSurface(product);
   });
+
+  ipcMain.handle('portal:show-server-setup', async () => {
+    await showServerSetup('统一入口地址（服务器 IP 变更时在此修改，无需重新安装）。');
+    return { ok: true };
+  });
 }
 
 function registerProtocols() {
@@ -958,13 +1133,22 @@ app.whenReady().then(async () => {
   app.setName('Portal');
   buildAppMenu();
   registerIpc();
-  // 先读外部 .env 决定 BASE_URL（本地 / 云端共享），再探活/起 server
+  // 先读外部 .env 决定 BASE_URL（本地 / 云端共享），再探活/起 server。
+  // 用户设置页保存的地址优先级最高，覆盖 .env 与打包默认值。
   loadExternalEnv();
+  applyUserServerUrl();
+  createMainWindow();
+  let connected = false;
   try {
     await ensureServer();
+    connected = true;
   } catch (e) {
     console.error(e.message);
-    app.quit();
+    connected = false;
+  }
+  if (!connected) {
+    // 服务器连不上：不退出，引导到本地设置页让用户填地址（IP 变更无需重新打包）。
+    await showServerSetup('无法连接统一入口 ' + BASE_URL + '。请确认内网可达，或在下方填写新的服务器地址。');
     return;
   }
 
@@ -994,8 +1178,6 @@ app.whenReady().then(async () => {
     `[portal-desktop] MULTICA api=${MULTICA_BASE_URL} web=${MULTICA_WEB_URL} mode=${multicaMode} launch=${multicaLaunch}`,
   );
   registerProtocols();
-
-  createMainWindow();
 
   // 预热 embed（不阻塞首屏）
   if (bspbuddyMode === 'real' || bspbuddyLaunch === 'embed') {

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal · 服务器设置</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Portal<span class="brand-dot">·</span>服务器设置</span>
+  </header>
+
+  <main class="wrap" style="max-width: 720px">
+    <p class="eyebrow">Portal · Server Setup</p>
+    <h1>设置统一入口地址</h1>
+    <p class="hero-sub">
+      服务器 IP 或地址变更时，无需重新安装。在这里填写新的统一入口地址，
+      保存后即可重新连接。地址示例：<code>http://192.168.1.100:3100</code>
+    </p>
+
+    <section class="card" style="margin-top: var(--space-6)">
+      <p id="setup-msg" class="card-status error" hidden></p>
+
+      <label for="server-url" class="field-label">统一入口地址</label>
+      <input
+        id="server-url"
+        type="text"
+        class="field-input"
+        placeholder="http://服务器IP:3100"
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <p class="field-hint">保存时会先测试连接；连接成功才写入并进入 Portal。</p>
+
+      <p class="row-actions">
+        <button id="save-btn" class="btn btn-primary">保存并连接</button>
+        <button id="test-btn" class="btn">测试连接</button>
+        <button id="quit-btn" class="btn" hidden>退出</button>
+      </p>
+      <p id="test-result" class="card-status" hidden></p>
+    </section>
+
+    <p class="login-note" id="current-hint"></p>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const q = new URLSearchParams(location.search);
+    const initMsg = q.get('msg') || '';
+    const initBase = q.get('base') || '';
+
+    async function getInfo() {
+      try {
+        return await window.portalDesktop?.getInfo();
+      } catch {
+        return null;
+      }
+    }
+
+    async function getSavedUrl() {
+      try {
+        const r = await window.portalDesktop?.getServerUrl();
+        return r?.savedUrl || r?.baseUrl || '';
+      } catch {
+        return '';
+      }
+    }
+
+    async function boot() {
+      if (initMsg) {
+        $('setup-msg').hidden = false;
+        $('setup-msg').textContent = initMsg;
+      }
+      const url = initBase || (await getSavedUrl()) || '';
+      if (url) $('server-url').value = url;
+
+      const info = await getInfo();
+      const v = info?.version ? `v${info.version}` : '';
+      $('current-hint').textContent = v
+        ? `TsBuddy ${v} · 当前地址：${info?.baseUrl || '未知'}`
+        : `当前地址：${info?.baseUrl || '未知'}`;
+    }
+
+    async function testUrl(url) {
+      const res = $('test-result');
+      res.hidden = false;
+      res.className = 'card-status loading';
+      res.textContent = '测试中…';
+      try {
+        let r;
+        if (window.portalDesktop?.testServerUrl) {
+          r = await window.portalDesktop.testServerUrl(url);
+        } else {
+          // Web 兜底：直接 fetch（有 CORS 时可能失败，正常 Web 场景与 server 同源）
+          const resp = await fetch(url + '/api/health');
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          r = { ok: true, url, multicaMode: 'unknown', bspbuddyMode: 'unknown' };
+        }
+        if (!r?.ok) throw new Error(r?.error || '未知错误');
+        res.className = 'card-status ok';
+        res.textContent = `连接成功（${r.url}）。${r.multicaMode === 'real' ? 'Multica real' : 'Multica mock'} · ${r.bspbuddyMode === 'real' ? 'BspBuddy real' : 'BspBuddy mock'}`;
+        return true;
+      } catch (e) {
+        res.className = 'card-status error';
+        res.textContent = '连接失败：' + e.message + '。请确认地址正确且服务器已启动。';
+        return false;
+      }
+    }
+
+    $('test-btn').addEventListener('click', async () => {
+      const url = $('server-url').value.trim().replace(/\/+$/, '');
+      if (!url) return;
+      await testUrl(url);
+    });
+
+    $('save-btn').addEventListener('click', async () => {
+      const url = $('server-url').value.trim().replace(/\/+$/, '');
+      if (!url) {
+        $('test-result').className = 'card-status error';
+        $('test-result').hidden = false;
+        $('test-result').textContent = '请先填写统一入口地址。';
+        return;
+      }
+      const btn = $('save-btn');
+      btn.disabled = true;
+      btn.textContent = '保存中…';
+      try {
+        if (window.portalDesktop?.setServerUrl) {
+          const r = await window.portalDesktop.setServerUrl(url);
+          if (!r?.ok) {
+            $('test-result').className = 'card-status error';
+            $('test-result').hidden = false;
+            $('test-result').textContent =
+              r?.error === 'unreachable'
+                ? '已保存地址，但服务器暂时无法连接。请确认网络后重试，或在下方「测试连接」。'
+                : '保存失败：' + (r?.error || '未知错误');
+            return;
+          }
+          // 保存成功：切回 Portal
+          if (window.portalDesktop?.focusPortal) {
+            await window.portalDesktop.focusPortal();
+          } else {
+            location.href = '/?surface=1';
+          }
+        }
+      } catch (e) {
+        $('test-result').className = 'card-status error';
+        $('test-result').hidden = false;
+        $('test-result').textContent = '保存失败：' + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '保存并连接';
+      }
+    });
+
+    if (window.portalDesktop?.isDesktop) {
+      $('quit-btn').hidden = true;
+    }
+
+    boot();
+  </script>
+</body>
+</html>

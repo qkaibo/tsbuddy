@@ -53,6 +53,8 @@
 
   <footer class="footer">
     <span>portal-001 · 本地自包含实现（P1）</span>
+    <span id="footer-version" class="footer-version"></span>
+    <button id="server-setup-btn" type="button" class="btn btn-sm footer-link-btn">服务器设置</button>
     <a href="/mock/multica/auth/sso" target="_blank" rel="noreferrer">Multica 落地页</a>
     <a href="/mock/bspbuddy/auth/sso" target="_blank" rel="noreferrer">BspBuddy 落地页</a>
     <a href="/mock/feishu/authorize" target="_blank" rel="noreferrer">本地飞书模拟授权</a>
@@ -74,6 +76,12 @@
 
     async function boot() {
       try {
+        if (window.portalDesktop?.getInfo) {
+          const info = await window.portalDesktop.getInfo();
+          const ver = $('footer-version');
+          if (ver && info.version) ver.textContent = `v${info.version}`;
+        }
+
         const res = await fetch('/api/me');
         const me = await res.json();
 
@@ -175,6 +183,13 @@
       await fetch('/api/logout', { method: 'POST' });
       location.href = '/';
     });
+
+    const setupBtn = $('server-setup-btn');
+    if (setupBtn && window.portalDesktop?.openServerSetup) {
+      setupBtn.addEventListener('click', () => window.portalDesktop.openServerSetup());
+    } else if (setupBtn) {
+      setupBtn.hidden = true;
+    }
 
     boot();
   </script>
