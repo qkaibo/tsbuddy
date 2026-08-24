@@ -1,0 +1,27 @@
+---
+description: TsBuddy Portal 打包发布约定：有代码修改必须 bump 版本号。
+alwaysApply: true
+---
+
+# Portal 打包发布约定
+
+针对 `D:\work\tsbuddy\portal`（TsBuddy 桌面壳）的打包发布。
+
+## 铁律：有修改必须变版本号
+
+**只要打包产物包含任何代码/资源修改，就必须 bump `portal/package.json` 的 `version`。**
+
+- bump 规则：patch 位递增（`0.1.6 → 0.1.7`）；有重要新功能时 bump minor
+- 同步更新 `portal/package-lock.json` 顶部的 `version`（两处：根对象 + `packages[""]`）
+- 不允许「改了代码但版本号不变就打包」——否则用户无法区分新旧安装包
+- 发布后同步官网：
+  - `website/downloads/` 放入新 `TsBuddy-<version>-setup.exe` + `.blockmap`，删除旧版本安装包
+  - `website/index.html` 的 `dl-version` 与下载链接更新为新版本号
+  - `website/downloads/README.md` 的版本说明更新
+
+## 打包命令
+
+```bash
+cd portal
+npm run pack   # 产出 dist-out9/TsBuddy-<version>-setup.exe
+```
