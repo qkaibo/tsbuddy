@@ -19,5 +19,5 @@
 
 ## TsBuddy 总入口（可下载）
 
-- 已放入：`TsBuddy-0.1.5-setup.exe`（+ `.blockmap`），页面引用同名链接
+- 已放入：`TsBuddy-0.1.8-setup.exe`（+ `.blockmap`），页面引用同名链接
 - 源构建：`D:\work\tsbuddy\portal` 执行 `npm run pack`
